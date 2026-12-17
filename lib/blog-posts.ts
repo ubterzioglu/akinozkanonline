@@ -100,6 +100,7 @@ export async function getBlogPosts(): Promise<BlogPostsResult> {
     const items = ((data ?? []) as SupabaseBlogPostRow[]).map(toBlogPostItem);
     return { source: items.length > 0 ? "remote" : "empty", items };
   } catch (error) {
+    console.error("Loading blog posts failed:", error);
     return {
       source: "error",
       errorMessage: toErrorMessage(error, "Unknown blog error"),
@@ -123,7 +124,8 @@ export async function getBlogPostBySlug(slug: string): Promise<BlogPostItem | nu
     if (error) throw error;
     if (!data) return null;
     return toBlogPostItem(data as SupabaseBlogPostRow);
-  } catch {
+  } catch (error) {
+    console.error("Loading a blog post failed:", error);
     return null;
   }
 }

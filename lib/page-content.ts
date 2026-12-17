@@ -49,6 +49,7 @@ async function loadPageContent<K extends PageKey>(key: K): Promise<PageContentRe
     const row = data as SupabasePageContentRow;
     return { source: "remote", content: toPageContent(key, row.content), updatedAt: row.updated_at };
   } catch (error) {
+    console.error(`Loading page content "${key}" failed:`, error);
     return { source: "error", errorMessage: toErrorMessage(error, "Unknown page content error"), ...fallback };
   }
 }

@@ -250,6 +250,7 @@ export async function getAvailableAppointmentSlots(): Promise<AppointmentSlotsRe
       slots
     };
   } catch (error) {
+    console.error("Loading appointment slots failed:", error);
     return {
       source: "error",
       errorMessage:
