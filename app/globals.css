@@ -1,0 +1,423 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ink: 10 10 10;
+  --mist: 245 245 244;
+  --paper: 255 255 255;
+  --sand: 231 229 228;
+  --accent: 10 10 10;
+  --accent-soft: 238 238 236;
+  --olive: 87 83 78;
+  --sunrise: 120 113 108;
+  --line: 229 229 228;
+  --night: 10 10 10;
+  --font-display: var(--font-inter);
+  --font-body: var(--font-inter);
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  max-width: 100%;
+  overflow-x: clip;
+  color: rgb(var(--ink));
+  font-family: var(--font-body), "Trebuchet MS", sans-serif;
+  background: rgb(var(--paper));
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+}
+
+::selection {
+  background: rgba(10, 10, 10, 0.14);
+}
+
+@layer components {
+  .page-shell {
+    @apply relative isolate overflow-x-clip overflow-y-visible;
+  }
+
+  .section-panel {
+    @apply rounded-[1.75rem] border border-line bg-white;
+  }
+
+  .accent-dot {
+    @apply hidden;
+  }
+
+  .band-dark {
+    @apply relative isolate overflow-hidden bg-night text-white;
+  }
+
+  .site-container {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-14;
+  }
+
+  .eyebrow {
+    @apply text-sm font-medium text-ink/55;
+  }
+
+  .band-dark .eyebrow {
+    @apply text-white/55;
+  }
+
+  .btn-pill {
+    @apply inline-flex min-h-[44px] items-center justify-center rounded-full bg-ink px-6 py-3 text-[0.95rem] font-semibold text-white transition hover:bg-ink/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/40 focus-visible:ring-offset-2 active:scale-[0.98];
+  }
+
+  .btn-pill-ghost {
+    @apply inline-flex min-h-[44px] items-center justify-center rounded-full border border-ink/15 px-6 py-3 text-[0.95rem] font-semibold text-ink transition hover:border-ink/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/40 active:scale-[0.98];
+  }
+
+  .band-dark .btn-pill {
+    @apply bg-white text-night hover:bg-white/85 focus-visible:ring-white/50 focus-visible:ring-offset-night;
+  }
+
+  .band-dark .btn-pill-ghost {
+    @apply border-white/20 text-white hover:border-white/50 focus-visible:ring-white/40;
+  }
+
+
+
+  .hero-line {
+    @apply -mb-[0.14em] -mt-[0.2em] block overflow-hidden pb-[0.14em] pt-[0.2em];
+  }
+
+  .hero-line > span {
+    @apply block;
+    animation: line-rise 950ms var(--ease-out-expo) both;
+  }
+
+  .hero-rise {
+    animation: rise 800ms var(--ease-out-expo) both;
+  }
+
+  .hero-portrait {
+    animation: portrait-in 1300ms var(--ease-out-expo) both;
+  }
+
+  .hero-chip-float {
+    animation: chip-float 8s ease-in-out infinite;
+  }
+
+  .hero-chip {
+    animation: chip-in 700ms var(--ease-out-expo) both;
+  }
+
+  .hero-glow {
+    background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.03) 38%, transparent 62%);
+  }
+
+  .dot-field {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.55) 1px, transparent 1.4px);
+    background-size: 26px 26px;
+    mask-image: radial-gradient(circle at 50% 50%, #000 0%, rgba(0, 0, 0, 0.55) 40%, transparent 68%);
+  }
+
+  .rail-stage {
+    --beam-half: 42deg;
+    @apply relative isolate cursor-grab touch-pan-y select-none overflow-hidden pb-4 pt-20 active:cursor-grabbing sm:pt-24 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink/40;
+    background: linear-gradient(to bottom, transparent, rgb(var(--paper) / 0.9) 18%, rgb(var(--paper) / 0.9) 82%, transparent);
+  }
+
+  .rail-lamp {
+    @apply pointer-events-none absolute left-1/2 top-0 h-24 w-64 -translate-x-1/2;
+    background:
+      radial-gradient(1.75rem 0.3rem at 50% 1.5rem, rgb(255 253 248), transparent),
+      radial-gradient(5rem 1.5rem at 50% 1.5rem, rgb(255 250 240 / 0.4), transparent);
+  }
+
+  .rail-track {
+    @apply relative z-10 grid;
+  }
+
+  .rail-item {
+    @apply flex flex-col opacity-0 will-change-transform;
+    grid-area: 1 / 1;
+    justify-self: center;
+  }
+
+  .rail-item:first-child {
+    @apply opacity-100;
+  }
+
+  .rail-card {
+    @apply will-change-transform;
+    transform-origin: 50% 40%;
+  }
+
+  .rail-beam,
+  .rail-haze {
+    @apply pointer-events-none absolute inset-x-0 top-0 mx-auto h-full max-w-[88rem];
+    background: conic-gradient(
+      from calc(180deg - var(--beam-half)) at 50% 1.1rem,
+      transparent 0deg,
+      rgb(255 250 240 / 0.05) calc(var(--beam-half) * 0.22),
+      rgb(255 250 240 / 0.4) var(--beam-half),
+      rgb(255 250 240 / 0.05) calc(var(--beam-half) * 1.78),
+      transparent calc(var(--beam-half) * 2)
+    );
+    mask-image: linear-gradient(to bottom, #000, rgba(0, 0, 0, 0.45) 45%, transparent 92%);
+  }
+
+  .rail-haze {
+    @apply z-20;
+    mix-blend-mode: soft-light;
+  }
+
+  .rail-pool {
+    @apply pointer-events-none absolute inset-x-0 bottom-0 mx-auto h-40 w-full max-w-[64rem];
+    background: radial-gradient(50% 50% at 50% 50%, rgb(255 250 240 / 0.2), transparent 72%);
+  }
+
+  .rail-rim {
+    @apply pointer-events-none absolute inset-0 opacity-0;
+    background: radial-gradient(90% 75% at 50% 0%, rgb(255 250 240 / 0.15), transparent 75%);
+    box-shadow: inset 0 1px 0 rgb(255 250 240 / 0.75), inset 0 0 0 1px rgb(255 250 240 / 0.14);
+    border-radius: inherit;
+  }
+
+
+
+  @media (scripting: none) {
+    .rail-item {
+      @apply mb-6 opacity-100;
+      grid-area: auto;
+    }
+  }
+
+  .blog-prose {
+    @apply text-[0.975rem] leading-7 text-ink/80;
+  }
+  .blog-prose > * + * {
+    @apply mt-4;
+  }
+  .blog-prose h1 {
+    @apply mt-8 font-body text-2xl font-semibold tracking-[-0.02em] text-ink;
+  }
+  .blog-prose h2 {
+    @apply mt-8 font-body text-xl font-semibold tracking-[-0.01em] text-ink;
+  }
+  .blog-prose h3 {
+    @apply mt-6 font-body text-lg font-semibold text-ink;
+  }
+  .blog-prose p {
+    @apply leading-7 text-ink/80;
+  }
+  .blog-prose a {
+    @apply font-medium text-ink underline decoration-ink/30 underline-offset-2 hover:decoration-ink;
+  }
+  .blog-prose strong {
+    @apply font-semibold text-ink;
+  }
+  .blog-prose ul {
+    @apply list-disc space-y-1.5 pl-5;
+  }
+  .blog-prose ol {
+    @apply list-decimal space-y-1.5 pl-5;
+  }
+  .blog-prose blockquote {
+    @apply border-l-2 border-ink/30 pl-4 italic text-ink/70;
+  }
+  .blog-prose code {
+    @apply rounded bg-paper px-1.5 py-0.5 font-mono text-[0.85em] text-ink;
+  }
+  .blog-prose pre {
+    @apply overflow-x-auto rounded-[1rem] border border-line/80 bg-ink/95 p-4 text-sm text-white;
+  }
+  .blog-prose pre code {
+    @apply bg-transparent p-0 text-white;
+  }
+  .blog-prose img {
+    @apply rounded-[1rem] border border-line/70;
+  }
+  .blog-prose hr {
+    @apply border-line/70;
+  }
+  .blog-prose table {
+    @apply w-full border-collapse text-sm;
+  }
+  .blog-prose th,
+  .blog-prose td {
+    @apply border border-line/70 px-3 py-2 text-left;
+  }
+  .blog-prose th {
+    @apply bg-paper font-semibold text-ink;
+  }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes bubble-in {
+  0% { opacity: 0; transform: scale(0.75) translateY(10px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+
+@keyframes fade-up {
+  0% { opacity: 0; transform: translateY(16px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes line-rise {
+  0% { transform: translate3d(0, 110%, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes rise {
+  0% { opacity: 0; transform: translate3d(0, 14px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes portrait-in {
+  0% { opacity: 0; transform: scale(1.04); filter: blur(6px); }
+  100% { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+
+@keyframes chip-in {
+  0% { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.96); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes chip-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -4px, 0); }
+}
+
+@keyframes reveal-up {
+  0% { opacity: 0; transform: translate3d(0, 12px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes word-light {
+  0% { color: rgb(255 255 255 / 0.2); }
+  100% { color: rgb(255 255 255); }
+}
+
+@supports (animation-timeline: view()) {
+  .reveal-on-scroll {
+    animation: reveal-up linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 70%;
+  }
+
+  .manifesto-word {
+    animation: word-light linear both;
+    animation-timeline: view();
+    animation-range: cover 22% cover 48%;
+  }
+}
+
+@layer components {
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Homepage: fully black. Flips the colour tokens inside .theme-dark and
+   neutralises the few hardcoded white surfaces the tokens can't reach. */
+.theme-dark {
+  --ink: 245 245 244;
+  --mist: 23 23 23;
+  --paper: 10 10 10;
+  --sand: 38 38 38;
+  --accent: 245 245 244;
+  --accent-soft: 28 28 28;
+  --olive: 168 162 158;
+  --sunrise: 168 162 158;
+  --line: 42 42 42;
+  --night: 10 10 10;
+  background: rgb(var(--paper));
+  color: rgb(var(--ink));
+}
+
+body:has(.theme-dark),
+body:has([class^="tool-"]) {
+  background: rgb(10 10 10);
+}
+
+.theme-dark ::selection {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Translucent white surfaces → near-black panel.
+   Attribute selectors on purpose: Tailwind would rewrite a bare .bg-white
+   selector into every component that @applies bg-white. */
+.theme-dark [class~="bg-white/72"],
+.theme-dark [class~="bg-white/78"],
+.theme-dark [class~="bg-white/80"],
+.theme-dark [class~="bg-white/82"],
+.theme-dark [class~="bg-white/85"],
+.theme-dark [class~="bg-white"]:not([class~="text-night"]) {
+  background-color: rgb(var(--mist));
+}
+
+.dot-grid ~ .band-dark {
+  background-color: transparent;
+}
+
+.theme-dark .section-panel {
+  background-color: rgb(var(--mist));
+}
+
+.theme-dark .blog-prose pre {
+  background-color: rgb(var(--paper));
+}
+
+/* White-based gradients → flat panel */
+.theme-dark [class~="from-white"],
+.theme-dark [class~="via-white/82"] {
+  background-image: none;
+  background-color: rgb(var(--mist));
+}
+
+.theme-dark [class~="hover:bg-white"]:hover,
+.theme-dark [class~="hover:bg-white/45"]:hover {
+  background-color: rgb(var(--sand));
+}
+
+/* Inverted fills (ink/accent are now light) need dark text */
+.theme-dark [class~="bg-ink"][class~="text-white"],
+.theme-dark [class~="bg-accent"][class~="text-white"],
+.theme-dark .btn-pill {
+  color: rgb(10 10 10);
+}
+
+/* Black-only brand marks */
+.theme-dark img[src*="github.svg"],
+.theme-dark img[src*="java.svg"] {
+  filter: invert(1) brightness(1.4);
+}
+
+.theme-dark [class~="bg-accent"][class~="text-white"]:disabled {
+  color: rgb(var(--ink) / 0.45);
+}
+
+.theme-dark input,
+.theme-dark textarea,
+.theme-dark select {
+  color-scheme: dark;
+}

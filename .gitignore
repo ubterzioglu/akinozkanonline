@@ -1,0 +1,12 @@
+.next
+node_modules
+.env
+.env.*
+!.env.local.example
+*.log
+coverage
+dist
+*.tsbuildinfo
+.omc
+*.pdf
+ubt2027/
