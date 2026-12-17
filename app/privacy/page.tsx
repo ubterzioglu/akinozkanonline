@@ -65,7 +65,7 @@ export default function PrivacyPage() {
         <Section title="Cookies">
           <p>
             This site sets no analytics or advertising cookies. Only the admin sign-in uses a
-            strictly necessary cookie, which expires after 8 hours. The site owner can sign in there with Google;
+            strictly necessary cookie, which expires after 8 hours. Site admins can sign in there with Google;
             visitors never need to sign in.
           </p>
         </Section>

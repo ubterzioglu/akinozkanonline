@@ -18,7 +18,7 @@ interface AdminGateProps {
   errorMessage?: string;
 }
 
-const DEFAULT_DESCRIPTION = "Only the site owner can sign in.";
+const DEFAULT_DESCRIPTION = "Only the site's admins can sign in.";
 
 /** Shows the sign-in methods that are set up. */
 export function AdminGate({

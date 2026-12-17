@@ -29,7 +29,7 @@ npm run build
 
 ## Admin sign-in
 
-Only `ADMIN_EMAIL` can sign in, and `AUTH_SESSION_SECRET` (32 or more random characters) is always required. Two methods, each shown once it is set up:
+Only the addresses in `ADMIN_EMAIL` (separated by commas) can sign in, and `AUTH_SESSION_SECRET` (32 or more random characters) is always required. Two methods, each shown once it is set up:
 
 - **Google:** `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. The OAuth client's redirect URI is `https://akinozkan.online/api/auth/google/callback`.
 - **Password:** `ADMIN_PASSWORD`.

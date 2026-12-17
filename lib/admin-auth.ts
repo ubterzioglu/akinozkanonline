@@ -10,8 +10,17 @@ const ADMIN_LABEL = "board:admin";
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 8;
 const MIN_SESSION_SECRET_LENGTH = 32;
 
-function getAdminEmail(): string {
-  return process.env.ADMIN_EMAIL?.trim().toLowerCase() ?? "";
+/** ADMIN_EMAIL holds one address or several separated by commas. */
+function getAdminEmails(): string[] {
+  return (process.env.ADMIN_EMAIL ?? "")
+    .split(",")
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+function findAdminEmail(candidate: string): string | undefined {
+  const email = candidate.trim().toLowerCase();
+  return getAdminEmails().find((adminEmail) => secureCompare(email, adminEmail));
 }
 
 function getAdminPassword(): string {
@@ -62,32 +71,31 @@ async function startSession(email: string): Promise<boolean> {
 
 export async function isAdminAuthenticated(): Promise<boolean> {
   const cookieStore = await cookies();
-  const email = getAdminEmail();
   const signingKey = getSigningKey();
-  if (!email || !signingKey) return false;
+  if (!signingKey) return false;
 
   const [expiresAt = "", signature = ""] = (cookieStore.get(ADMIN_ACCESS_COOKIE)?.value ?? "").split(".");
-  return isWithinSessionLifetime(expiresAt) && verifySessionToken(signature, signingKey, sessionLabel(email, expiresAt));
+  if (!isWithinSessionLifetime(expiresAt)) return false;
+  // Checked against the current list, so removing an address ends its sessions.
+  return getAdminEmails().some((email) => verifySessionToken(signature, signingKey, sessionLabel(email, expiresAt)));
 }
 
 export function isPasswordSignInConfigured(): boolean {
-  return getAdminEmail() !== "" && getAdminPassword() !== "" && getSessionSecret() !== "";
+  return getAdminEmails().length > 0 && getAdminPassword() !== "" && getSessionSecret() !== "";
 }
 
 export async function signInAdmin(email: string, password: string): Promise<boolean> {
   if (!isPasswordSignInConfigured()) return false;
   if (!checkRateLimit(`admin:${await getClientIp()}`)) return false;
-  const adminEmail = getAdminEmail();
-  const emailMatches = secureCompare(email.trim().toLowerCase(), adminEmail);
+  const adminEmail = findAdminEmail(email);
   const passwordMatches = secureCompare(password.trim(), getAdminPassword());
-  return emailMatches && passwordMatches ? startSession(adminEmail) : false;
+  return adminEmail && passwordMatches ? startSession(adminEmail) : false;
 }
 
-/** `email` must already be verified by Google. Only the admin address gets a session. */
+/** `email` must already be verified by Google. Only admin addresses get a session. */
 export async function signInGoogleAdmin(email: string): Promise<boolean> {
-  const adminEmail = getAdminEmail();
-  if (!adminEmail || !secureCompare(email, adminEmail)) return false;
-  return startSession(adminEmail);
+  const adminEmail = findAdminEmail(email);
+  return adminEmail ? startSession(adminEmail) : false;
 }
 
 export async function signOutAdmin(): Promise<void> {
