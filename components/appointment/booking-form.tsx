@@ -3,12 +3,14 @@
 import { useActionState } from "react";
 
 import { SlotSelector } from "@/components/appointment/slot-selector";
+import type { BookingCopy } from "@/content/booking-copy";
 import type { AppointmentSlot, BookingFormState } from "@/types/appointment";
 
 interface BookingFormProps {
   action: (state: BookingFormState, formData: FormData) => Promise<BookingFormState>;
   initialState: BookingFormState;
   slots: AppointmentSlot[];
+  copy: BookingCopy;
 }
 
 const bookingAnchorId = "book-appointment";
@@ -16,7 +18,7 @@ const bookingAnchorId = "book-appointment";
 const inputClass =
   "w-full rounded-[1rem] border border-line/80 bg-white px-4 py-3 text-base text-ink shadow-sm outline-none transition focus:border-accent/55 focus:ring-2 focus:ring-accent/25";
 
-export function BookingForm({ action, initialState, slots }: Readonly<BookingFormProps>) {
+export function BookingForm({ action, initialState, slots, copy }: Readonly<BookingFormProps>) {
   const [state, formAction, isPending] = useActionState(action, initialState);
   const values = state.values;
   const hasSlots = slots.length > 0;
@@ -43,17 +45,17 @@ export function BookingForm({ action, initialState, slots }: Readonly<BookingFor
   const form = (
     <form action={formAction} className="max-w-3xl space-y-6" aria-describedby="booking-form-status">
       <p className="max-w-3xl text-base leading-relaxed text-ink/70">
-        Pick a slot and add a short note about your topic. I confirm every request by email.
+        {copy.intro}
       </p>
 
       {status}
 
-      <SlotSelector key={values.slotId} name="slotId" slots={slots} selectedSlotId={values.slotId || undefined} />
+      <SlotSelector key={values.slotId} name="slotId" slots={slots} selectedSlotId={values.slotId || undefined} copy={copy} />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="booking-name" className="mb-2 block text-sm font-medium text-ink">
-            Full name
+            {copy.nameLabel}
           </label>
           <input
             id="booking-name"
@@ -68,7 +70,7 @@ export function BookingForm({ action, initialState, slots }: Readonly<BookingFor
         </div>
         <div>
           <label htmlFor="booking-email" className="mb-2 block text-sm font-medium text-ink">
-            Email
+            {copy.emailLabel}
           </label>
           <input
             id="booking-email"
@@ -82,7 +84,7 @@ export function BookingForm({ action, initialState, slots }: Readonly<BookingFor
         </div>
         <div className="sm:col-span-2">
           <label htmlFor="booking-company" className="mb-2 block text-sm font-medium text-ink">
-            Company or context <span className="font-normal text-ink/60">(optional)</span>
+            {copy.companyLabel} <span className="font-normal text-ink/60">{copy.optional}</span>
           </label>
           <input
             id="booking-company"
@@ -95,7 +97,7 @@ export function BookingForm({ action, initialState, slots }: Readonly<BookingFor
         </div>
         <div className="sm:col-span-2">
           <label htmlFor="booking-notes" className="mb-2 block text-sm font-medium text-ink">
-            What would you like to cover? <span className="font-normal text-ink/60">(optional)</span>
+            {copy.notesLabel} <span className="font-normal text-ink/60">{copy.optional}</span>
           </label>
           <textarea
             id="booking-notes"
@@ -108,7 +110,7 @@ export function BookingForm({ action, initialState, slots }: Readonly<BookingFor
       </div>
 
       <button type="submit" disabled={isPending} aria-disabled={isPending} className="btn-pill disabled:cursor-wait disabled:opacity-60">
-        {isPending ? "Sending..." : "Send appointment request"}
+        {isPending ? copy.sending : copy.submit}
       </button>
     </form>
   );
@@ -117,7 +119,7 @@ export function BookingForm({ action, initialState, slots }: Readonly<BookingFor
     <section id={hasSlots ? bookingAnchorId : undefined} className="scroll-mt-24 pb-20 sm:pb-28">
       <div className="site-container">
         <div className="border-t border-line pt-12">
-          <h3 className="text-lg font-semibold text-ink">Book a call</h3>
+          <h3 className="text-lg font-semibold text-ink">{copy.heading}</h3>
           <div className="mt-6">{hasSlots ? form : status}</div>
         </div>
       </div>

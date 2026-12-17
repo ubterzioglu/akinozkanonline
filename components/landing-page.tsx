@@ -2,18 +2,21 @@ import { randomUUID } from "node:crypto";
 
 import Link from "next/link";
 
+import { BookingForm } from "@/components/appointment/booking-form";
 import { ContactMessageForm } from "@/components/contact-message-form";
 import { HeroSection } from "@/components/hero-section";
 import { HtmlLang } from "@/components/html-lang";
 import { JsonLd } from "@/components/json-ld";
 import { LandingHeader } from "@/components/landing-header";
 import { SectionIntro } from "@/components/section-intro";
+import { bookingCopy } from "@/content/booking-copy";
 import { contactFormCopy } from "@/content/contact-form";
 import { landingUi, type LandingLocale } from "@/content/landing-ui";
 import { localePaths } from "@/content/locales";
 import { contactItems } from "@/content/profile";
 import { siteMeta } from "@/content/site";
 import { buildWebPageSchema } from "@/lib/structured-data";
+import { EMPTY_BOOKING_VALUES, type AppointmentSlot, type BookingFormState } from "@/types/appointment";
 import { EMPTY_CONTACT_VALUES, type ContactFormState } from "@/types/contact";
 import type { LandingPageContent, SharedContent } from "@/types/page-content";
 
@@ -23,9 +26,11 @@ interface LandingPageProps {
   shared: SharedContent;
   showForm: boolean;
   action: (state: ContactFormState, formData: FormData) => Promise<ContactFormState>;
+  slots: AppointmentSlot[];
+  bookingAction: (state: BookingFormState, formData: FormData) => Promise<BookingFormState>;
 }
 
-export function LandingPage({ locale, content, shared, showForm, action }: Readonly<LandingPageProps>) {
+export function LandingPage({ locale, content, shared, showForm, action, slots, bookingAction }: Readonly<LandingPageProps>) {
   const ui = landingUi[locale];
   const cvLinks = ui.cvLabels
     .map((link) => ({
@@ -174,6 +179,13 @@ export function LandingPage({ locale, content, shared, showForm, action }: Reado
           </div>
         </div>
       </section>
+
+      <BookingForm
+        action={bookingAction}
+        initialState={{ status: "idle", values: EMPTY_BOOKING_VALUES }}
+        slots={slots}
+        copy={bookingCopy[locale]}
+      />
 
       <footer className="band-dark">
         <div className="site-container flex flex-col gap-4 border-t border-white/10 py-8 text-sm text-white/65 sm:flex-row sm:items-center sm:justify-between">

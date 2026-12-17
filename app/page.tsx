@@ -1,9 +1,6 @@
 import { randomUUID } from "node:crypto";
 
 import type { Metadata } from "next";
-import { revalidatePath } from "next/cache";
-
-import { readFormString } from "@/lib/form-data";
 import { AboutStage } from "@/components/about-stage";
 import { BookingForm } from "@/components/appointment/booking-form";
 import { ContactMessageForm } from "@/components/contact-message-form";
@@ -27,9 +24,11 @@ import { contactFormCopy } from "@/content/contact-form";
 import { heroActions, siteMeta } from "@/content/site";
 import { readAppointmentFeedbackTone, type SearchParamsRecord } from "@/lib/appointment-url";
 import { readSearchParam } from "@/lib/search-params";
-import { createAppointment, getAvailableAppointmentSlots } from "@/lib/appointments";
+import { getAvailableAppointmentSlots } from "@/lib/appointments";
+import { handleBookingRequest } from "@/lib/booking";
+import { bookingCopy } from "@/content/booking-copy";
 import { handleContactForm } from "@/lib/contact-messages";
-import { isEmailConfigured, sendNewBookingNotification } from "@/lib/email";
+import { isEmailConfigured } from "@/lib/email";
 import { getPageContent } from "@/lib/page-content";
 import { EMPTY_BOOKING_VALUES, type BookingFormState } from "@/types/appointment";
 import { EMPTY_CONTACT_VALUES, type ContactFormState } from "@/types/contact";
@@ -90,35 +89,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   ): Promise<BookingFormState> {
     "use server";
 
-    const values = {
-      slotId: readFormString(formData, "slotId"),
-      fullName: readFormString(formData, "fullName"),
-      email: readFormString(formData, "email"),
-      company: readFormString(formData, "company"),
-      notes: readFormString(formData, "notes")
-    };
-    const result = await createAppointment(values);
-
-    if (!result.ok || !result.data) {
-      return {
-        status: "error",
-        message: result.errorMessage ?? "Unable to send the appointment request. Please try again.",
-        values
-      };
-    }
-
-    await sendNewBookingNotification(result.data);
-
-    revalidatePath("/");
-    revalidatePath("/admin");
-    revalidatePath("/admin/slots");
-    revalidatePath("/admin/appointments");
-
-    return {
-      status: "success",
-      message: "Appointment request received. I will review it and confirm by email.",
-      values: EMPTY_BOOKING_VALUES
-    };
+    return handleBookingRequest(formData, "en");
   }
 
   async function submitContactMessageAction(
@@ -219,6 +190,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         action={submitBookingRequest}
         initialState={bookingInitialState}
         slots={slotsResult.slots}
+        copy={bookingCopy.en}
       />
 
       <ClosingCtaBand content={content.closing} hasSlots={hasSlots} />

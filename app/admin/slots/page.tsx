@@ -150,7 +150,7 @@ export default async function AdminSlotsPage({ searchParams }: AdminSlotsPagePro
       <AdminPageHeader
         eyebrow="Müsaitlik"
         title="Randevu saatleri"
-        description="Ziyaretçilerin randevu isteyebileceği saatler. Yayındakiler İngilizce ana sayfadaki randevu bölümünde görünür."
+        description="Ziyaretçilerin randevu isteyebileceği saatler. Yayındakiler İngilizce ve Türkçe sayfanın randevu bölümünde görünür."
         refreshHref={buildAdminFeedbackUrl(SLOTS_PATH)}
       >
         <a href="#new-slot" className={adminPrimaryButtonClass}>
@@ -181,7 +181,7 @@ export default async function AdminSlotsPage({ searchParams }: AdminSlotsPagePro
           <SlotDatePicker />
           <label className="flex items-center gap-3 rounded-lg border border-line/80 bg-mist px-4 py-3 text-sm text-ink">
             <input type="checkbox" name="isPublic" defaultChecked className="h-4 w-4" />
-            İngilizce ana sayfadaki randevu bölümünde yayınla
+            Sitedeki randevu bölümünde yayınla
           </label>
           <label className="block lg:col-span-2">
             <span className={adminLabelClass}>Açıklama</span>

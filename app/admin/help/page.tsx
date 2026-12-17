@@ -127,8 +127,8 @@ const SECTIONS: readonly GuideSection[] = [
     body: (
       <>
         <p>
-          Ziyaretçiler yalnızca sizin açtığınız saatler için randevu isteyebilir. Randevu bölümü yalnızca İngilizce ana sayfada
-          (akinozkan.online) vardır ve yayında ileri tarihli bir saat yoksa hiç görünmez.
+          Ziyaretçiler yalnızca sizin açtığınız saatler için randevu isteyebilir. Randevu bölümü İngilizce ve Türkçe sayfanın
+          altında yer alır; yayında ileri tarihli bir saat yoksa hiç görünmez.
         </p>
         <Steps
           items={[
@@ -138,7 +138,7 @@ const SECTIONS: readonly GuideSection[] = [
             </>,
             "Başlık (ör. Tanışma görüşmesi), yer (ör. Google Meet), tarih, başlangıç saati ve süreyi girin.",
             <>
-              <strong>İngilizce ana sayfadaki randevu bölümünde yayınla</strong> işaretli kalsın, sonra <strong>Ekle</strong>&apos;ye
+              <strong>Sitedeki randevu bölümünde yayınla</strong> işaretli kalsın, sonra <strong>Ekle</strong>&apos;ye
               basın.
             </>
           ]}
