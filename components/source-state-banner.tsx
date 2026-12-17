@@ -37,7 +37,7 @@ export function SourceStateBanner({
   if (source === "env-missing") {
     return (
       <Tag className={missing}>
-        {`Supabase bağlantısı yapılandırılmamış (SUPABASE_SERVICE_ROLE_KEY eksik). ${unavailableText}`}
+        {`Supabase bağlantısı yapılandırılmamış (SITE_SUPABASE_SERVICE_ROLE_KEY eksik). ${unavailableText}`}
       </Tag>
     );
   }

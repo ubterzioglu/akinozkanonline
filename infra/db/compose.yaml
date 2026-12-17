@@ -1,0 +1,153 @@
+# The site's own database: PostgreSQL plus the REST endpoint that supabase-js talks to.
+# There is no sign-in service, file storage or dashboard, and no public address. See README.md.
+# Names are prefixed because other projects on the shared "coolify" network use plain ones.
+services:
+  akinozkan-db:
+    image: public.ecr.aws/supabase/postgres:17.12.0.006
+    restart: unless-stopped
+    command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf", "-c", "log_min_messages=fatal"]
+    environment:
+      POSTGRES_HOST: /var/run/postgresql
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
+      PGPASSWORD: ${DB_PASSWORD:?}
+      JWT_EXP: "3600"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - db-config:/etc/postgresql-custom
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-h", "127.0.0.1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # Sets the REST account's password, then applies missing migrations in order.
+  # Each file is one transaction. Running it again is harmless.
+  akinozkan-db-job:
+    image: public.ecr.aws/supabase/postgres:17.12.0.006
+    restart: "no"
+    exclude_from_hc: true
+    depends_on:
+      akinozkan-db: { condition: service_healthy }
+    environment:
+      PGHOST: akinozkan-db
+      PGDATABASE: postgres
+      PGPASSWORD: ${DB_PASSWORD:?}
+      MIGRATIONS: ${MIGRATIONS:?}
+    entrypoint: ["bash", "-c"]
+    command:
+      - |
+        set -euo pipefail
+        sql() { psql -X -q -v ON_ERROR_STOP=1 "$$@"; }
+        echo "alter role authenticator with login password :'pw';" | sql -U supabase_admin -v pw="$$PGPASSWORD"
+        mkdir -p /tmp/migrations
+        printf '%s' "$$MIGRATIONS" | base64 -d | tar -xz -C /tmp/migrations
+        sql -U postgres -c "create schema if not exists supabase_migrations" -c "create table if not exists supabase_migrations.schema_migrations (version text primary key, statements text[], name text)"
+        for file in /tmp/migrations/*.sql; do
+          name="$$(basename "$$file" .sql)"
+          version="$$(echo "$$name" | cut -d_ -f1)"
+          label="$$(echo "$$name" | cut -d_ -f2-)"
+          done_before="$$(sql -U postgres -Atc "select 1 from supabase_migrations.schema_migrations where version = '$$version'")"
+          [ -n "$$done_before" ] && continue
+          sql -U postgres --single-transaction -f "$$file" -c "insert into supabase_migrations.schema_migrations (version, name) values ('$$version', '$$label')"
+          echo "migration $$name applied"
+        done
+        echo "db-job done"
+
+  akinozkan-rest:
+    image: public.ecr.aws/supabase/postgrest:v16.7
+    restart: unless-stopped
+    depends_on:
+      akinozkan-db-job: { condition: service_completed_successfully }
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${DB_PASSWORD:?}@akinozkan-db:5432/postgres
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_EXTRA_SEARCH_PATH: public,extensions
+      PGRST_DB_MAX_ROWS: "1000"
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: ${JWT_SECRET:?}
+      PGRST_ADMIN_SERVER_PORT: "3001"
+      PGRST_ADMIN_SERVER_HOST: localhost
+    healthcheck:
+      test: ["CMD", "postgrest", "--ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  # supabase-js uses the /rest/v1 prefix. The site reaches this container over the server's internal network.
+  akinozkan-gateway:
+    image: caddy:2.11-alpine
+    restart: unless-stopped
+    depends_on:
+      akinozkan-rest: { condition: service_healthy }
+    networks:
+      - default
+      - coolify
+    environment:
+      CADDYFILE: |
+        {
+          admin off
+          auto_https off
+        }
+        :80 {
+          request_body {
+            max_size 16MB
+          }
+          handle_path /rest/v1/* {
+            reverse_proxy akinozkan-rest:3000
+          }
+          handle /health {
+            respond "ok"
+          }
+          handle {
+            respond 404
+          }
+        }
+    entrypoint: ["sh", "-c"]
+    command:
+      - printf '%s' "$$CADDYFILE" > /etc/caddy/Caddyfile && exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:80/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  # One full copy a day, one kept per weekday, on the same server.
+  akinozkan-backup:
+    image: public.ecr.aws/supabase/postgres:17.12.0.006
+    restart: unless-stopped
+    user: root
+    depends_on:
+      akinozkan-db-job: { condition: service_completed_successfully }
+    environment:
+      PGPASSWORD: ${DB_PASSWORD:?}
+    volumes:
+      - backups:/backups
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        while true; do
+          if pg_dump -h akinozkan-db -U supabase_admin -Fc -f /backups/db.part postgres && mv /backups/db.part "/backups/db-$$(date +%u).dump"; then
+            echo "backup $$(date +%F) done"
+          else
+            echo "backup $$(date +%F) FAILED" >&2
+          fi
+          sleep 86400
+        done
+    healthcheck:
+      # Turns unhealthy when the last good copy is older than two days.
+      test: ["CMD-SHELL", "find /backups -name 'db-*.dump' -mmin -2880 | grep -q ."]
+      interval: 1m
+      timeout: 10s
+      start_period: 5m
+      retries: 3
+
+volumes:
+  db-data:
+  db-config:
+  backups:
+
+# Only the gateway joins the shared network; the database stays on the service's own one.
+networks:
+  coolify:
+    external: true

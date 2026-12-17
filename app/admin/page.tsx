@@ -3,7 +3,9 @@ import Link from "next/link";
 
 import { getAllAppointments, getAllAppointmentSlots } from "@/lib/appointments";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
+import { readSignInError } from "@/lib/admin-paths";
 import { getAllBlogPostsAdmin } from "@/lib/blog-posts";
+import { readSearchParam } from "@/lib/search-params";
 import { formatSlotTime } from "@/lib/slot-time";
 import { AdminGate } from "@/app/admin/_components/admin-gate";
 import { AdminIcon } from "@/app/admin/_components/admin-icon";
@@ -40,11 +42,16 @@ function draftHint(items: readonly Publishable[]): string {
   return drafts > 0 ? `${drafts} draft${drafts === 1 ? "" : "s"}` : "All published";
 }
 
-export default async function AdminPage() {
+interface AdminPageProps {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+export default async function AdminPage({ searchParams }: Readonly<AdminPageProps>) {
   const hasAccess = await isAdminAuthenticated();
 
   if (!hasAccess) {
-    return <AdminGate redirectTo="/admin" submitLabel="Open admin panel" />;
+    const errorMessage = readSignInError(readSearchParam((await searchParams).error));
+    return <AdminGate redirectTo="/admin" submitLabel="Open admin panel" errorMessage={errorMessage} />;
   }
 
   const [slotsResult, appointmentsResult, blogResult] =

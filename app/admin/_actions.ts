@@ -5,27 +5,12 @@ import { redirect } from "next/navigation";
 
 import { readFormString } from "@/lib/form-data";
 import { signInAdmin, signOutAdmin } from "@/lib/admin-auth";
-
-const ADMIN_PATHS = [
-  "/admin",
-  "/admin/slots",
-  "/admin/appointments",
-  "/admin/blog",
-  "/admin/pages"
-] as const;
-
-type AdminPath = (typeof ADMIN_PATHS)[number];
-
-function safeAdminPath(value: string): AdminPath {
-  return (ADMIN_PATHS as readonly string[]).includes(value)
-    ? (value as AdminPath)
-    : "/admin";
-}
+import { safeAdminPath } from "@/lib/admin-paths";
 
 /**
- * Gate sign-in. The access key is read from the POSTed form body (not the URL),
+ * Gate sign-in. The password is read from the POSTed form body (not the URL),
  * validated, and stored in an HttpOnly cookie on success. We then redirect back
- * to the same admin path so the page re-renders and reads the cookie. The key is
+ * to the same admin path so the page re-renders and reads the cookie. The password is
  * never echoed into the URL on success or failure.
  *
  * Bind the target path as the first argument:
@@ -35,8 +20,8 @@ export async function adminSignInAction(
   redirectTo: string,
   formData: FormData
 ): Promise<void> {
-  await signInAdmin(readFormString(formData, "email"), readFormString(formData, "password"));
-  redirect(safeAdminPath(redirectTo) as Route);
+  const isSignedIn = await signInAdmin(readFormString(formData, "email"), readFormString(formData, "password"));
+  redirect((isSignedIn ? safeAdminPath(redirectTo) : "/admin?error=credentials") as Route);
 }
 
 /**

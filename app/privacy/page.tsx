@@ -54,7 +54,7 @@ export default function PrivacyPage() {
             <strong>Appointment requests:</strong> when you use the booking form, we store your
             name, email address, optional company, your selected time slot, and your message.
             This data is processed solely to arrange and follow up on the appointment
-            (Art. 6(1)(b) GDPR) and is stored in a Supabase database hosted in the EU.
+            (Art. 6(1)(b) GDPR) and is stored in this site&apos;s own database on the server that hosts it.
           </p>
           <p>
             <strong>Messages:</strong> contact form messages and booking alerts are sent by email via Resend. Your
@@ -65,7 +65,8 @@ export default function PrivacyPage() {
         <Section title="Cookies">
           <p>
             This site sets no analytics or advertising cookies. Only the admin sign-in uses a
-            strictly necessary cookie, which expires after 8 hours.
+            strictly necessary cookie, which expires after 8 hours. The site owner can sign in there with Google;
+            visitors never need to sign in.
           </p>
         </Section>
 
