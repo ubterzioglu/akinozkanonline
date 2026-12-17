@@ -31,7 +31,7 @@ export function AdminPageHeader({
         {refreshHref ? (
           <a href={refreshHref} className={adminSecondaryButtonClass}>
             <AdminIcon name="refresh" size={16} />
-            Refresh
+            Yenile
           </a>
         ) : null}
         {children}

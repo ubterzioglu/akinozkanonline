@@ -7,3 +7,10 @@ export const APPOINTMENT_STATUS_TONE: Record<AppointmentStatus, BadgeTone> = {
   completed: "success",
   cancelled: "danger"
 };
+
+export const APPOINTMENT_STATUS_LABEL: Record<AppointmentStatus, string> = {
+  pending: "Bekliyor",
+  confirmed: "Onaylandı",
+  completed: "Tamamlandı",
+  cancelled: "İptal edildi"
+};

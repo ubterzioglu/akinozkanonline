@@ -9,9 +9,10 @@ export interface AdminSection {
 }
 
 export const ADMIN_SECTIONS: readonly AdminSection[] = [
-  { href: "/admin", label: "Overview", icon: "overview" },
-  { href: "/admin/pages", label: "Pages", icon: "boards" },
-  { href: "/admin/appointments", label: "Appointments", icon: "inbox" },
-  { href: "/admin/slots", label: "Slots", icon: "calendar" },
-  { href: "/admin/blog", label: "Blog", icon: "pen" }
+  { href: "/admin", label: "Genel bakış", icon: "overview" },
+  { href: "/admin/pages", label: "Sayfa metinleri", icon: "boards" },
+  { href: "/admin/appointments", label: "Randevu talepleri", icon: "inbox" },
+  { href: "/admin/slots", label: "Randevu saatleri", icon: "calendar" },
+  { href: "/admin/blog", label: "Blog", icon: "pen" },
+  { href: "/admin/help", label: "Kullanım kılavuzu", icon: "news" }
 ];

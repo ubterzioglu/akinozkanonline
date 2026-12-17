@@ -11,7 +11,7 @@ import { formatSlotTime } from "@/lib/slot-time";
 import { AdminGate } from "@/app/admin/_components/admin-gate";
 import { AdminPageHeader } from "@/app/admin/_components/admin-page-header";
 import { AdminBadge, AdminListPanel } from "@/app/admin/_components/admin-panels";
-import { APPOINTMENT_STATUS_TONE } from "@/app/admin/_components/appointment-status";
+import { APPOINTMENT_STATUS_LABEL, APPOINTMENT_STATUS_TONE } from "@/app/admin/_components/appointment-status";
 import { FlashBanner } from "@/app/admin/_components/flash-banner";
 import { adminSmallButtonClass } from "@/app/admin/_components/form-classes";
 import { APPOINTMENT_STATUSES } from "@/types/appointment";
@@ -35,7 +35,7 @@ function formatCreatedAt(value: string): string {
   const date = new Date(value);
   return Number.isNaN(date.getTime())
     ? ""
-    : date.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+    : date.toLocaleDateString("tr-TR", { day: "2-digit", month: "short", year: "numeric" });
 }
 
 export default async function AdminAppointmentsPage({
@@ -48,7 +48,7 @@ export default async function AdminAppointmentsPage({
   const filter = readStatusFilter(readSearchParam(params.filter));
 
   if (!hasAccess) {
-    return <AdminGate redirectTo="/admin/appointments" submitLabel="Open appointment review" />;
+    return <AdminGate redirectTo="/admin/appointments" submitLabel="Giriş yap" />;
   }
 
   async function updateStatusAction(formData: FormData) {
@@ -73,8 +73,8 @@ export default async function AdminAppointmentsPage({
         APPOINTMENTS_PATH,
         result.ok ? "success" : "error",
         result.ok
-          ? "Appointment status updated."
-          : result.errorMessage ?? "Unable to update appointment status."
+          ? "Talebin durumu güncellendi."
+          : result.errorMessage ?? "Talebin durumu güncellenemedi."
       ) as Route
     );
   }
@@ -85,10 +85,10 @@ export default async function AdminAppointmentsPage({
     ? allAppointments.filter((appointment) => appointment.status === filter)
     : allAppointments;
   const filterTabs = [
-    { key: "all", label: "All", count: allAppointments.length, active: filter === null },
+    { key: "all", label: "Tümü", count: allAppointments.length, active: filter === null },
     ...APPOINTMENT_STATUSES.map((value) => ({
       key: value,
-      label: value,
+      label: APPOINTMENT_STATUS_LABEL[value],
       count: allAppointments.filter((appointment) => appointment.status === value).length,
       active: filter === value
     }))
@@ -97,9 +97,9 @@ export default async function AdminAppointmentsPage({
   return (
     <>
       <AdminPageHeader
-        eyebrow="Requests"
-        title="Appointments"
-        description="Every booking request, newest first. Change the status inline."
+        eyebrow="Talepler"
+        title="Randevu talepleri"
+        description="Gelen bütün randevu talepleri, en yenisi üstte. Durumu satırın sağından değiştirin."
         refreshHref={buildAdminFeedbackUrl(APPOINTMENTS_PATH)}
       />
 
@@ -108,41 +108,41 @@ export default async function AdminAppointmentsPage({
       ) : null}
 
       <AdminListPanel
-        title={filter ? `${filter[0].toUpperCase()}${filter.slice(1)} requests` : "All requests"}
+        title={filter ? `Durum: ${APPOINTMENT_STATUS_LABEL[filter]}` : "Bütün talepler"}
         count={visibleAppointments.length}
         emptyMessage={
           filter
-            ? `No ${filter} appointment requests.`
-            : "No appointment requests have been submitted yet."
+            ? `"${APPOINTMENT_STATUS_LABEL[filter]}" durumunda talep yok.`
+            : "Henüz randevu talebi gelmedi."
         }
         toolbar={
-          <nav aria-label="Filter by status" className="flex flex-wrap gap-1.5">
+          <nav aria-label="Duruma göre süz" className="flex flex-wrap gap-1.5">
             {filterTabs.map((tab) => (
               <a
                 key={tab.key}
                 href={tab.key === "all" ? APPOINTMENTS_PATH : `${APPOINTMENTS_PATH}?filter=${tab.key}`}
                 aria-current={tab.active ? "page" : undefined}
-                className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold capitalize transition ${
-                  tab.active ? "bg-ink text-white" : "text-ink/65 hover:bg-paper hover:text-ink"
+                className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition ${
+                  tab.active ? "bg-ink text-paper" : "text-ink/65 hover:bg-paper hover:text-ink"
                 }`}
               >
                 {tab.label}
-                <span className={tab.active ? "text-white/70" : "text-ink/40"}>{tab.count}</span>
+                <span className={tab.active ? "text-paper/70" : "text-ink/40"}>{tab.count}</span>
               </a>
             ))}
           </nav>
         }
         columns={
           <div className={ROW_GRID}>
-            <span>Contact</span>
-            <span>Slot</span>
-            <span>Status</span>
-            <span className="w-[13.5rem]">Update</span>
+            <span>Kişi</span>
+            <span>Randevu saati</span>
+            <span>Durum</span>
+            <span className="w-[13.5rem]">Değiştir</span>
           </div>
         }
       >
         {visibleAppointments.map((appointment) => (
-          <li key={appointment.id} className={`flex flex-col gap-3 px-5 py-4 transition hover:bg-paper/50 ${ROW_GRID}`}>
+          <li key={appointment.id} className={`flex flex-col gap-3 px-5 py-4 transition hover:bg-paper ${ROW_GRID}`}>
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-ink">{appointment.fullName}</p>
               <p className="truncate text-xs text-ink/60">
@@ -172,34 +172,34 @@ export default async function AdminAppointmentsPage({
                   ) : null}
                 </>
               ) : (
-                <p>No slot</p>
+                <p>Randevu saati yok</p>
               )}
-              <p className="mt-0.5 text-ink/40">Requested {formatCreatedAt(appointment.createdAt)}</p>
+              <p className="mt-0.5 text-ink/40">Talep tarihi: {formatCreatedAt(appointment.createdAt)}</p>
             </div>
             <div>
               <AdminBadge tone={APPOINTMENT_STATUS_TONE[appointment.status]}>
-                {appointment.status}
+                {APPOINTMENT_STATUS_LABEL[appointment.status]}
               </AdminBadge>
             </div>
             <form action={updateStatusAction} className="flex items-center gap-2 md:w-[13.5rem]">
               <input type="hidden" name="appointmentId" value={appointment.id} />
               <label className="sr-only" htmlFor={`status-${appointment.id}`}>
-                Status for {appointment.fullName}
+                {appointment.fullName} için durum
               </label>
               <select
                 id={`status-${appointment.id}`}
                 name="status"
                 defaultValue={appointment.status}
-                className="min-h-[32px] flex-1 rounded-lg border border-line/80 bg-white px-2 text-xs font-medium capitalize text-ink outline-none focus:border-accent/55 focus:ring-2 focus:ring-accent/15"
+                className="min-h-[32px] flex-1 rounded-lg border border-line/80 bg-mist px-2 text-xs font-medium text-ink outline-none focus:border-accent/55 focus:ring-2 focus:ring-accent/15"
               >
                 {APPOINTMENT_STATUSES.map((value) => (
                   <option key={value} value={value}>
-                    {value}
+                    {APPOINTMENT_STATUS_LABEL[value]}
                   </option>
                 ))}
               </select>
               <button type="submit" className={adminSmallButtonClass}>
-                Save
+                Kaydet
               </button>
             </form>
           </li>

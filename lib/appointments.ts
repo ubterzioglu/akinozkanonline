@@ -139,14 +139,14 @@ function validateSlotInput(
   if (title.length < 3) {
     return {
       ok: false,
-      errorMessage: "Slot title must be at least 3 characters long."
+      errorMessage: "Başlık en az 3 karakter olmalı."
     };
   }
 
   if (!startsAt || !endsAt) {
     return {
       ok: false,
-      errorMessage: "Start and end times are required."
+      errorMessage: "Başlangıç ve bitiş saati gerekli."
     };
   }
 
@@ -156,14 +156,14 @@ function validateSlotInput(
   if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())) {
     return {
       ok: false,
-      errorMessage: "Use full ISO 8601 timestamps for slot start and end values."
+      errorMessage: "Başlangıç ve bitiş saati okunamadı. Tarihi yeniden seçin."
     };
   }
 
   if (endDate <= startDate) {
     return {
       ok: false,
-      errorMessage: "The slot end time must be later than the start time."
+      errorMessage: "Bitiş saati başlangıçtan sonra olmalı."
     };
   }
 
@@ -347,7 +347,7 @@ export async function createAppointmentSlot(
   if (!supabase) {
     return {
       ok: false,
-      errorMessage: "Supabase service role credentials are missing."
+      errorMessage: "Veritabanı bağlantı bilgileri eksik."
     };
   }
 
@@ -380,7 +380,7 @@ export async function createAppointmentSlot(
     return {
       ok: false,
       errorMessage:
-        toErrorMessage(error, "Unable to create appointment slot.")
+        toErrorMessage(error, "Randevu saati eklenemedi.")
     };
   }
 }
@@ -403,7 +403,7 @@ export async function updateAppointmentSlot(
   if (!supabase) {
     return {
       ok: false,
-      errorMessage: "Supabase service role credentials are missing."
+      errorMessage: "Veritabanı bağlantı bilgileri eksik."
     };
   }
 
@@ -437,7 +437,7 @@ export async function updateAppointmentSlot(
     return {
       ok: false,
       errorMessage:
-        toErrorMessage(error, "Unable to update appointment slot.")
+        toErrorMessage(error, "Randevu saati güncellenemedi.")
     };
   }
 }
@@ -450,7 +450,7 @@ export async function deleteAppointmentSlot(
   if (!supabase) {
     return {
       ok: false,
-      errorMessage: "Supabase service role credentials are missing."
+      errorMessage: "Veritabanı bağlantı bilgileri eksik."
     };
   }
 
@@ -474,7 +474,7 @@ export async function deleteAppointmentSlot(
     return {
       ok: false,
       errorMessage:
-        toErrorMessage(error, "Unable to delete appointment slot.")
+        toErrorMessage(error, "Randevu saati silinemedi.")
     };
   }
 }
@@ -565,7 +565,7 @@ export async function updateAppointmentStatus(
   if (!normalizedStatus) {
     return {
       ok: false,
-      errorMessage: "Unknown appointment status."
+      errorMessage: "Bilinmeyen durum."
     };
   }
 
@@ -574,7 +574,7 @@ export async function updateAppointmentStatus(
   if (!supabase) {
     return {
       ok: false,
-      errorMessage: "Supabase service role credentials are missing."
+      errorMessage: "Veritabanı bağlantı bilgileri eksik."
     };
   }
 
@@ -602,7 +602,7 @@ export async function updateAppointmentStatus(
     return {
       ok: false,
       errorMessage:
-        toErrorMessage(error, "Unable to update appointment status.")
+        toErrorMessage(error, "Talebin durumu güncellenemedi.")
     };
   }
 }

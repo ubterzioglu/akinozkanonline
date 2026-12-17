@@ -20,9 +20,9 @@ interface AdminPagesPageProps {
 }
 
 const pageTabs: readonly { key: PageKey; label: string; path: Route | null }[] = [
-  { key: "en", label: "English", path: "/" },
-  { key: "tr", label: "Türkçe", path: "/tr" },
-  { key: "shared", label: "CV files", path: null }
+  { key: "en", label: "İngilizce sayfa", path: "/" },
+  { key: "tr", label: "Türkçe sayfa", path: "/tr" },
+  { key: "shared", label: "CV dosyaları", path: null }
 ];
 
 function refreshPages() {
@@ -33,7 +33,7 @@ function refreshPages() {
 
 export default async function AdminPagesPage({ searchParams }: AdminPagesPageProps) {
   if (!(await isAdminAuthenticated())) {
-    return <AdminGate redirectTo="/admin/pages" submitLabel="Open page editor" />;
+    return <AdminGate redirectTo="/admin/pages" submitLabel="Giriş yap" />;
   }
 
   const params = searchParams ? await searchParams : {};
@@ -48,14 +48,14 @@ export default async function AdminPagesPage({ searchParams }: AdminPagesPagePro
     "use server";
 
     if (!(await isAdminAuthenticated())) {
-      return { status: "error", message: "Your session ended. Sign in again in another tab, then save." };
+      return { status: "error", message: "Oturumunuz sona erdi. Başka bir sekmede yeniden giriş yapın, sonra tekrar kaydedin." };
     }
     const saved = await savePageContent(pageKey, readFormString(formData, "content"));
     if (!saved.ok) {
-      return { status: "error", message: saved.errorMessage ?? "Save failed." };
+      return { status: "error", message: saved.errorMessage ?? "Kaydedilemedi." };
     }
     refreshPages();
-    return { status: "success", message: "Saved. The page now shows this text." };
+    return { status: "success", message: "Kaydedildi. Sayfada artık bu metin görünüyor." };
   }
 
   async function resetAction() {
@@ -66,25 +66,25 @@ export default async function AdminPagesPage({ searchParams }: AdminPagesPagePro
     }
     const reset = await resetPageContent(pageKey);
     refreshPages();
-    const query = new URLSearchParams({ page: pageKey, ...(reset.ok ? { reset: String(Date.now()) } : { error: reset.errorMessage ?? "Reset failed." }) });
+    const query = new URLSearchParams({ page: pageKey, ...(reset.ok ? { reset: String(Date.now()) } : { error: reset.errorMessage ?? "Geri alınamadı." }) });
     redirect(`/admin/pages?${query.toString()}` as Route);
   }
 
   return (
     <>
       <AdminPageHeader
-        eyebrow="Content"
-        title="Pages"
-        description="Edit the text of the English and Turkish pages. Changes go live when you save."
+        eyebrow="İçerik"
+        title="Sayfa metinleri"
+        description="İngilizce ve Türkçe sayfaların metinlerini düzenleyin. Değişiklikler kaydettiğiniz anda yayına girer."
       >
         {currentTab?.path ? (
           <a href={currentTab.path} target="_blank" rel="noopener noreferrer" className={adminSecondaryButtonClass}>
-            View page
+            Sayfayı aç
           </a>
         ) : null}
       </AdminPageHeader>
 
-      <nav aria-label="Pages to edit">
+      <nav aria-label="Düzenlenecek sayfa">
         <ul className="flex flex-wrap gap-2">
           {pageTabs.map((tab) => (
             <li key={tab.key}>
@@ -100,12 +100,12 @@ export default async function AdminPagesPage({ searchParams }: AdminPagesPagePro
         </ul>
       </nav>
 
-      {resetParam && <FlashBanner tone="success">The original text is back.</FlashBanner>}
+      {resetParam && <FlashBanner tone="success">İlk metin geri geldi.</FlashBanner>}
       {errorParam && <FlashBanner tone="error">{errorParam}</FlashBanner>}
 
       {result.source === "error" || result.source === "env-missing" ? (
         <FlashBanner tone="error">
-          The saved text could not be loaded, so editing is off to protect it. {result.errorMessage}
+          Kayıtlı metin okunamadı. Üzerine yazılmasın diye düzenleme kapalı. {result.errorMessage}
         </FlashBanner>
       ) : (
         <>
@@ -116,10 +116,10 @@ export default async function AdminPagesPage({ searchParams }: AdminPagesPagePro
             action={saveAction}
           />
           {result.source === "remote" ? (
-            <AdminDisclosure title="Restore original text" description="Deletes your saved changes for this page">
+            <AdminDisclosure title="İlk metne dön" description="Bu sayfada panelden yapılan bütün değişiklikleri siler">
               <form action={resetAction}>
                 <button type="submit" className={adminSecondaryButtonClass}>
-                  Delete saved changes
+                  Değişiklikleri sil
                 </button>
               </form>
             </AdminDisclosure>

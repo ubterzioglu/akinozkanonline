@@ -46,6 +46,27 @@ a {
   background: rgba(10, 10, 10, 0.14);
 }
 
+/* The admin panel is always dark. Its components use the same color names, so only the values change. */
+.admin-dark {
+  --ink: 237 237 235;
+  --mist: 23 23 23;
+  --paper: 10 10 10;
+  --sand: 38 38 38;
+  --accent: 245 245 244;
+  --accent-soft: 30 30 30;
+  --line: 52 52 52;
+  color-scheme: dark;
+}
+
+html:has(.admin-dark) {
+  background: rgb(10 10 10);
+  color-scheme: dark;
+}
+
+.admin-dark ::selection {
+  background: rgba(255, 255, 255, 0.2);
+}
+
 @layer components {
   .page-shell {
     @apply relative isolate overflow-x-clip overflow-y-visible;

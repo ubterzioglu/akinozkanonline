@@ -3,7 +3,8 @@ export const ADMIN_PATHS = [
   "/admin/slots",
   "/admin/appointments",
   "/admin/blog",
-  "/admin/pages"
+  "/admin/pages",
+  "/admin/help"
 ] as const;
 
 export type AdminPath = (typeof ADMIN_PATHS)[number];
@@ -13,12 +14,12 @@ export function safeAdminPath(value: string | null): AdminPath {
 }
 
 export const SIGN_IN_ERRORS = {
-  credentials: "The email or password is wrong, or there were too many attempts. Try again in 5 minutes.",
-  expired: "The sign-in took too long. Try again.",
-  cancelled: "Google sign-in was cancelled.",
-  failed: "Google sign-in failed. Try again.",
-  denied: "This Google account has no access to the admin panel.",
-  config: "Google sign-in is not set up."
+  credentials: "E-posta ya da şifre yanlış veya çok fazla deneme yapıldı. 5 dakika sonra tekrar deneyin.",
+  expired: "Giriş çok uzun sürdü. Tekrar deneyin.",
+  cancelled: "Google ile giriş iptal edildi.",
+  failed: "Google ile giriş başarısız oldu. Tekrar deneyin.",
+  denied: "Bu Google hesabının yönetim paneline erişimi yok.",
+  config: "Google ile giriş henüz kurulmadı."
 } as const;
 
 export type SignInErrorCode = keyof typeof SIGN_IN_ERRORS;

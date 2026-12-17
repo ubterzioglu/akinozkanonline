@@ -40,10 +40,10 @@ const ROW_GRID =
   "md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,2fr)_minmax(0,1.2fr)_auto] md:items-center md:gap-6";
 
 function slotState(slot: AppointmentSlot, now: Date): { label: string; tone: BadgeTone } {
-  if (slot.isBooked) return { label: "Booked", tone: "info" };
-  if (new Date(slot.endsAt) < now) return { label: "Past", tone: "neutral" };
-  if (slot.isPublic) return { label: "Published", tone: "success" };
-  return { label: "Hidden", tone: "warning" };
+  if (slot.isBooked) return { label: "Dolu", tone: "info" };
+  if (new Date(slot.endsAt) < now) return { label: "Geçmiş", tone: "neutral" };
+  if (slot.isPublic) return { label: "Yayında", tone: "success" };
+  return { label: "Gizli", tone: "warning" };
 }
 
 export default async function AdminSlotsPage({ searchParams }: AdminSlotsPageProps) {
@@ -53,7 +53,7 @@ export default async function AdminSlotsPage({ searchParams }: AdminSlotsPagePro
   const message = readSearchParam(params.message);
 
   if (!hasAccess) {
-    return <AdminGate redirectTo="/admin/slots" submitLabel="Open slot manager" />;
+    return <AdminGate redirectTo="/admin/slots" submitLabel="Giriş yap" />;
   }
 
   async function createSlotAction(formData: FormData) {
@@ -81,7 +81,7 @@ export default async function AdminSlotsPage({ searchParams }: AdminSlotsPagePro
       buildAdminFeedbackUrl(
         SLOTS_PATH,
         result.ok ? "success" : "error",
-        result.ok ? "Appointment slot created." : result.errorMessage ?? "Unable to create slot."
+        result.ok ? "Randevu saati eklendi." : result.errorMessage ?? "Randevu saati eklenemedi."
       ) as Route
     );
   }
@@ -113,7 +113,7 @@ export default async function AdminSlotsPage({ searchParams }: AdminSlotsPagePro
       buildAdminFeedbackUrl(
         SLOTS_PATH,
         result.ok ? "success" : "error",
-        result.ok ? "Appointment slot updated." : result.errorMessage ?? "Unable to update slot."
+        result.ok ? "Randevu saati güncellendi." : result.errorMessage ?? "Randevu saati güncellenemedi."
       ) as Route
     );
   }
@@ -137,7 +137,7 @@ export default async function AdminSlotsPage({ searchParams }: AdminSlotsPagePro
       buildAdminFeedbackUrl(
         SLOTS_PATH,
         result.ok ? "success" : "error",
-        result.ok ? "Appointment slot deleted." : result.errorMessage ?? "Unable to delete slot."
+        result.ok ? "Randevu saati silindi." : result.errorMessage ?? "Randevu saati silinemedi."
       ) as Route
     );
   }
@@ -148,14 +148,14 @@ export default async function AdminSlotsPage({ searchParams }: AdminSlotsPagePro
   return (
     <>
       <AdminPageHeader
-        eyebrow="Availability"
-        title="Slots"
-        description="Bookable time slots shown in the homepage booking section."
+        eyebrow="Müsaitlik"
+        title="Randevu saatleri"
+        description="Ziyaretçilerin randevu isteyebileceği saatler. Yayındakiler İngilizce ana sayfadaki randevu bölümünde görünür."
         refreshHref={buildAdminFeedbackUrl(SLOTS_PATH)}
       >
         <a href="#new-slot" className={adminPrimaryButtonClass}>
           <AdminIcon name="plus" size={16} />
-          New slot
+          Yeni randevu saati
         </a>
       </AdminPageHeader>
 
@@ -165,46 +165,46 @@ export default async function AdminSlotsPage({ searchParams }: AdminSlotsPagePro
 
       <AdminDisclosure
         id="new-slot"
-        title="Create a slot"
-        description="Publish new availability"
+        title="Randevu saati ekle"
+        description="Yeni bir müsait saat ekleyin"
         defaultOpen={slotsResult.slots.length === 0}
       >
         <form action={createSlotAction} className="grid gap-4 lg:grid-cols-2">
           <label className="block">
-            <span className={adminLabelClass}>Title</span>
+            <span className={adminLabelClass}>Başlık</span>
             <input type="text" name="title" required className={adminInputClass} />
           </label>
           <label className="block">
-            <span className={adminLabelClass}>Location</span>
+            <span className={adminLabelClass}>Yer</span>
             <input type="text" name="location" className={adminInputClass} />
           </label>
           <SlotDatePicker />
-          <label className="flex items-center gap-3 rounded-lg border border-line/80 bg-white px-4 py-3 text-sm text-ink">
+          <label className="flex items-center gap-3 rounded-lg border border-line/80 bg-mist px-4 py-3 text-sm text-ink">
             <input type="checkbox" name="isPublic" defaultChecked className="h-4 w-4" />
-            Publish this slot on the homepage booking section
+            İngilizce ana sayfadaki randevu bölümünde yayınla
           </label>
           <label className="block lg:col-span-2">
-            <span className={adminLabelClass}>Description</span>
+            <span className={adminLabelClass}>Açıklama</span>
             <textarea name="description" rows={3} className={adminTextareaClass} />
           </label>
           <div className="lg:col-span-2">
             <button type="submit" className={adminPrimaryButtonClass}>
-              Create slot
+              Ekle
             </button>
           </div>
         </form>
       </AdminDisclosure>
 
       <AdminListPanel
-        title="All slots"
+        title="Bütün randevu saatleri"
         count={slotsResult.slots.length}
-        emptyMessage="No appointment slots have been created yet."
+        emptyMessage="Henüz randevu saati eklenmedi."
         columns={
           <div className={ROW_GRID}>
-            <span>Slot</span>
-            <span>Time</span>
-            <span>Status</span>
-            <span className="w-14" />
+            <span>Randevu saati</span>
+            <span>Zaman</span>
+            <span>Durum</span>
+            <span className="w-20" />
           </div>
         }
       >
@@ -214,12 +214,12 @@ export default async function AdminSlotsPage({ searchParams }: AdminSlotsPagePro
             <li key={slot.id}>
               <details className="group">
                 <summary
-                  className={`flex cursor-pointer list-none flex-col gap-2 px-5 py-4 transition hover:bg-paper/50 [&::-webkit-details-marker]:hidden ${ROW_GRID}`}
+                  className={`flex cursor-pointer list-none flex-col gap-2 px-5 py-4 transition hover:bg-paper [&::-webkit-details-marker]:hidden ${ROW_GRID}`}
                 >
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-ink">{slot.title}</p>
                     <p className="truncate text-xs text-ink/55">
-                      {slot.location ?? "Remote / flexible location"}
+                      {slot.location ?? "Çevrim içi / yer esnek"}
                     </p>
                   </div>
                   <p className="text-xs text-ink/70">
@@ -228,8 +228,8 @@ export default async function AdminSlotsPage({ searchParams }: AdminSlotsPagePro
                   <div>
                     <AdminBadge tone={state.tone}>{state.label}</AdminBadge>
                   </div>
-                  <span className="flex w-14 items-center gap-1 text-xs font-semibold text-accent">
-                    Edit
+                  <span className="flex w-20 items-center gap-1 text-xs font-semibold text-accent">
+                    Düzenle
                     <AdminIcon
                       name="chevron"
                       size={14}
@@ -242,7 +242,7 @@ export default async function AdminSlotsPage({ searchParams }: AdminSlotsPagePro
                   <form action={updateSlotAction} className="grid gap-4 lg:grid-cols-2">
                     <input type="hidden" name="slotId" value={slot.id} />
                     <label className="block">
-                      <span className={adminLabelClass}>Title</span>
+                      <span className={adminLabelClass}>Başlık</span>
                       <input
                         type="text"
                         name="title"
@@ -252,7 +252,7 @@ export default async function AdminSlotsPage({ searchParams }: AdminSlotsPagePro
                       />
                     </label>
                     <label className="block">
-                      <span className={adminLabelClass}>Location</span>
+                      <span className={adminLabelClass}>Yer</span>
                       <input
                         type="text"
                         name="location"
@@ -265,17 +265,17 @@ export default async function AdminSlotsPage({ searchParams }: AdminSlotsPagePro
                       defaultEndsAt={slot.endsAt}
                       defaultTimezone={slot.timezone}
                     />
-                    <label className="flex items-center gap-3 rounded-lg border border-line/80 bg-white px-4 py-3 text-sm text-ink">
+                    <label className="flex items-center gap-3 rounded-lg border border-line/80 bg-mist px-4 py-3 text-sm text-ink">
                       <input
                         type="checkbox"
                         name="isPublic"
                         defaultChecked={slot.isPublic}
                         className="h-4 w-4"
                       />
-                      Publish this slot
+                      Yayınla
                     </label>
                     <label className="block lg:col-span-2">
-                      <span className={adminLabelClass}>Description</span>
+                      <span className={adminLabelClass}>Açıklama</span>
                       <textarea
                         name="description"
                         rows={3}
@@ -285,7 +285,7 @@ export default async function AdminSlotsPage({ searchParams }: AdminSlotsPagePro
                     </label>
                     <div className="lg:col-span-2">
                       <button type="submit" className={adminDarkButtonClass}>
-                        Save changes
+                        Değişiklikleri kaydet
                       </button>
                     </div>
                   </form>
@@ -295,7 +295,7 @@ export default async function AdminSlotsPage({ searchParams }: AdminSlotsPagePro
                   >
                     <input type="hidden" name="slotId" value={slot.id} />
                     <button type="submit" className={adminSmallDangerButtonClass}>
-                      Delete slot
+                      Sil
                     </button>
                   </form>
                 </div>

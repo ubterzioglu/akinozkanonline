@@ -18,7 +18,7 @@ export function AdminNav() {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Admin sections">
+    <nav aria-label="Panel bölümleri">
       <ul className="space-y-0.5">
         {ADMIN_SECTIONS.map((section) => {
           const active = isActive(pathname, section.href);
@@ -58,11 +58,11 @@ export function AdminMobileMenu({ children }: Readonly<AdminMobileMenuProps>) {
 
   return (
     <details key={pathname} className="group">
-      <summary className="flex min-h-[44px] cursor-pointer list-none items-center gap-2 rounded-lg border border-line/80 bg-white px-3 text-sm font-semibold text-ink [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-[44px] cursor-pointer list-none items-center gap-2 rounded-lg border border-line/80 bg-mist px-3 text-sm font-semibold text-ink [&::-webkit-details-marker]:hidden">
         <AdminIcon name="menu" />
-        Menu
+        Menü
       </summary>
-      <div className="absolute inset-x-0 top-full max-h-[calc(100vh-4rem)] overflow-y-auto border-b border-line/80 bg-white px-4 pb-5 pt-3 shadow-panel">
+      <div className="absolute inset-x-0 top-full max-h-[calc(100vh-4rem)] overflow-y-auto border-b border-line/80 bg-mist px-4 pb-5 pt-3 shadow-panel">
         {children}
       </div>
     </details>

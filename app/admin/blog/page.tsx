@@ -27,7 +27,7 @@ interface AdminBlogPageProps {
 }
 
 function buildBlogErrorUrl(message?: string, editId?: string): string {
-  const params = new URLSearchParams({ error: message || "Action failed." });
+  const params = new URLSearchParams({ error: message || "İşlem başarısız oldu." });
   if (editId) {
     params.set("edit", editId);
   }
@@ -39,7 +39,7 @@ export default async function AdminBlogPage({ searchParams }: AdminBlogPageProps
   const hasAccess = await isAdminAuthenticated();
 
   if (!hasAccess) {
-    return <AdminGate redirectTo="/admin/blog" submitLabel="Open blog manager" />;
+    return <AdminGate redirectTo="/admin/blog" submitLabel="Giriş yap" />;
   }
 
   const blogResult = await getAllBlogPostsAdmin();
@@ -151,29 +151,29 @@ export default async function AdminBlogPage({ searchParams }: AdminBlogPageProps
   return (
     <>
       <AdminPageHeader
-        eyebrow="Content"
+        eyebrow="İçerik"
         title="Blog"
-        description="Markdown posts published under /blog."
+        description="akinozkan.online/blog adresinde yayınlanan yazılar. Metinler Markdown ile yazılır."
       />
 
       {createdParam === "1" && (
-        <FlashBanner tone="success">Blog post created successfully.</FlashBanner>
+        <FlashBanner tone="success">Yazı eklendi.</FlashBanner>
       )}
       {updatedParam === "1" && (
-        <FlashBanner tone="success">Blog post updated successfully.</FlashBanner>
+        <FlashBanner tone="success">Yazı güncellendi.</FlashBanner>
       )}
       {errorParam && <FlashBanner tone="error">{errorParam}</FlashBanner>}
 
       <AdminDisclosure
         key={editing?.id ?? "new"}
-        title={editing ? `Edit post: ${editing.title}` : "Add new post"}
-        description={editing ? `/blog/${editing.slug}` : "Write a new Markdown post"}
+        title={editing ? `Yazıyı düzenle: ${editing.title}` : "Yeni yazı ekle"}
+        description={editing ? `/blog/${editing.slug}` : "Markdown ile yeni bir yazı yazın"}
         defaultOpen={Boolean(editing) || blogResult.items.length === 0}
       >
         {editing ? (
           <div className="mb-4 flex justify-end">
             <a href="/admin/blog" className={adminSmallButtonClass}>
-              Cancel edit
+              Düzenlemeyi bırak
             </a>
           </div>
         ) : null}
@@ -185,7 +185,7 @@ export default async function AdminBlogPage({ searchParams }: AdminBlogPageProps
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block sm:col-span-2">
               <span className="mb-1.5 block text-sm font-medium text-ink">
-                Title <span className="text-accent">*</span>
+                Başlık <span className="text-accent">*</span>
               </span>
               <input
                 type="text"
@@ -194,25 +194,25 @@ export default async function AdminBlogPage({ searchParams }: AdminBlogPageProps
                 minLength={2}
                 maxLength={200}
                 defaultValue={editing?.title ?? ""}
-                placeholder="e.g. How I test flaky end-to-end flows"
+                placeholder="ör. OKR'lar neden yarıda kalır?"
                 className={adminInputClass}
               />
             </label>
             <label className="block">
               <span className="mb-1.5 block text-sm font-medium text-ink">
-                Slug <span className="text-ink/45">(optional)</span>
+                Adres kısmı <span className="text-ink/45">(isteğe bağlı)</span>
               </span>
               <input
                 type="text"
                 name="slug"
                 maxLength={120}
                 defaultValue={editing?.slug ?? ""}
-                placeholder="auto-generated from title"
+                placeholder="boş bırakılırsa başlıktan oluşur"
                 className={adminInputClass}
               />
             </label>
             <label className="block">
-              <span className="mb-1.5 block text-sm font-medium text-ink">Cover image URL</span>
+              <span className="mb-1.5 block text-sm font-medium text-ink">Kapak görseli bağlantısı</span>
               <input
                 type="text"
                 name="coverImageUrl"
@@ -223,7 +223,7 @@ export default async function AdminBlogPage({ searchParams }: AdminBlogPageProps
             </label>
             <label className="block sm:col-span-2">
               <span className="mb-1.5 block text-sm font-medium text-ink">
-                Summary <span className="text-accent">*</span>
+                Özet <span className="text-accent">*</span>
               </span>
               <textarea
                 name="summary"
@@ -232,13 +232,13 @@ export default async function AdminBlogPage({ searchParams }: AdminBlogPageProps
                 maxLength={500}
                 rows={2}
                 defaultValue={editing?.summary ?? ""}
-                placeholder="Short description shown in the blog list card."
+                placeholder="Blog listesinde görünen kısa açıklama."
                 className={adminInputClass}
               />
             </label>
             <label className="block sm:col-span-2">
               <span className="mb-1.5 block text-sm font-medium text-ink">
-                Content (Markdown) <span className="text-accent">*</span>
+                Metin (Markdown) <span className="text-accent">*</span>
               </span>
               <textarea
                 name="content"
@@ -246,7 +246,7 @@ export default async function AdminBlogPage({ searchParams }: AdminBlogPageProps
                 minLength={1}
                 rows={14}
                 defaultValue={editing?.content ?? ""}
-                placeholder={"# Heading\n\nWrite the post body in **Markdown**. Lists, links, tables and code blocks are supported."}
+                placeholder={"# Başlık\n\nYazının metnini **Markdown** ile yazın. Liste, bağlantı, tablo ve kod blokları kullanılabilir."}
                 className={`${adminInputClass} font-mono`}
               />
             </label>
@@ -259,20 +259,20 @@ export default async function AdminBlogPage({ searchParams }: AdminBlogPageProps
                 className="h-4 w-4 rounded border-line/80 accent-accent"
               />
               <label htmlFor="isPublished" className="text-sm font-medium text-ink">
-                Published (visible on /blog)
+                Yayında (/blog sayfasında görünür)
               </label>
             </div>
           </div>
           <button type="submit" className={adminPrimaryButtonClass}>
-            {editing ? "Save changes" : "Create blog post"}
+            {editing ? "Değişiklikleri kaydet" : "Yazıyı ekle"}
           </button>
         </form>
       </AdminDisclosure>
 
       <AdminListPanel
-        title="All posts"
+        title="Bütün yazılar"
         count={blogResult.items.length}
-        emptyMessage="No blog posts yet. Use the form above to add the first one."
+        emptyMessage="Henüz yazı yok. İlk yazıyı yukarıdaki formla ekleyin."
       >
         {blogResult.items.map((item) => (
           <PublishableRow
@@ -284,7 +284,7 @@ export default async function AdminBlogPage({ searchParams }: AdminBlogPageProps
             badges={<AdminBadge>/{item.slug}</AdminBadge>}
             details={
               <p className="mt-1 text-xs text-ink/50">
-                View:{" "}
+                Bağlantı:{" "}
                 <a
                   href={`/blog/${item.slug}`}
                   className="text-accent hover:underline"
@@ -297,7 +297,7 @@ export default async function AdminBlogPage({ searchParams }: AdminBlogPageProps
             }
             leadingActions={
               <a href={`/admin/blog?edit=${item.id}`} className={adminSmallButtonClass}>
-                Edit
+                Düzenle
               </a>
             }
             togglePublishAction={togglePublishAction}

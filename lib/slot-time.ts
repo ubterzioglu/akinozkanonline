@@ -5,7 +5,7 @@ export function formatSlotTime(
   endsAt: string,
   timezone: string
 ): string {
-  const startFormatter = new Intl.DateTimeFormat("en-GB", {
+  const startFormatter = new Intl.DateTimeFormat("tr-TR", {
     weekday: "short",
     day: "numeric",
     month: "short",
@@ -13,7 +13,7 @@ export function formatSlotTime(
     minute: "2-digit",
     timeZone: timezone
   });
-  const endFormatter = new Intl.DateTimeFormat("en-GB", {
+  const endFormatter = new Intl.DateTimeFormat("tr-TR", {
     hour: "2-digit",
     minute: "2-digit",
     timeZone: timezone

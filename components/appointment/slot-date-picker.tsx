@@ -7,7 +7,7 @@ const TIMEZONES = [
   { value: "Europe/London", label: "London (GMT / BST)" },
   { value: "Europe/Berlin", label: "Berlin (CET / CEST)" },
   { value: "Europe/Paris", label: "Paris (CET / CEST)" },
-  { value: "Europe/Istanbul", label: "Istanbul (TRT +3)" },
+  { value: "Europe/Istanbul", label: "İstanbul (TRT +3)" },
   { value: "Europe/Moscow", label: "Moscow (MSK +3)" },
   { value: "America/New_York", label: "New York (EST / EDT)" },
   { value: "America/Chicago", label: "Chicago (CST / CDT)" },
@@ -20,12 +20,12 @@ const TIMEZONES = [
 ] as const;
 
 const PRESET_DURATIONS = [
-  { mins: 15, label: "15 minutes" },
-  { mins: 30, label: "30 minutes" },
-  { mins: 45, label: "45 minutes" },
-  { mins: 60, label: "1 hour" },
-  { mins: 90, label: "1 hour 30 min" },
-  { mins: 120, label: "2 hours" },
+  { mins: 15, label: "15 dakika" },
+  { mins: 30, label: "30 dakika" },
+  { mins: 45, label: "45 dakika" },
+  { mins: 60, label: "1 saat" },
+  { mins: 90, label: "1 saat 30 dakika" },
+  { mins: 120, label: "2 saat" },
 ] as const;
 
 function getOffsetMinutes(timezone: string, date: Date): number {
@@ -72,7 +72,7 @@ function isoToLocalDt(iso: string, timezone: string): string {
 }
 
 const INPUT_CLS =
-  "w-full rounded-[1rem] border border-line/80 bg-white px-4 py-3 text-sm text-ink shadow-sm outline-none transition focus:border-accent/55 focus:ring-2 focus:ring-accent/15";
+  "w-full rounded-[1rem] border border-line/80 bg-mist px-4 py-3 text-sm text-ink shadow-sm outline-none transition focus:border-accent/55 focus:ring-2 focus:ring-accent/15";
 
 interface SlotDatePickerProps {
   defaultStartsAt?: string;
@@ -124,7 +124,7 @@ export function SlotDatePicker({
       <input type="hidden" name="timezone" value={timezone} />
 
       <label className="block">
-        <span className="mb-2 block text-sm font-medium text-ink">Date &amp; start time</span>
+        <span className="mb-2 block text-sm font-medium text-ink">Tarih ve başlangıç saati</span>
         <input
           type="datetime-local"
           required
@@ -135,7 +135,7 @@ export function SlotDatePicker({
       </label>
 
       <div className="block">
-        <span className="mb-2 block text-sm font-medium text-ink">Duration</span>
+        <span className="mb-2 block text-sm font-medium text-ink">Süre</span>
         <select
           value={showCustom ? "custom" : String(duration)}
           onChange={handleDurationChange}
@@ -146,7 +146,7 @@ export function SlotDatePicker({
               {p.label}
             </option>
           ))}
-          <option value="custom">Custom…</option>
+          <option value="custom">Başka…</option>
         </select>
         {showCustom && (
           <div className="mt-2 flex items-center gap-2">
@@ -159,15 +159,15 @@ export function SlotDatePicker({
               onChange={(e) =>
                 setCustomDuration(Math.max(5, parseInt(e.target.value) || 5))
               }
-              className="w-24 rounded-[0.75rem] border border-line/80 bg-white px-3 py-2 text-sm text-ink shadow-sm outline-none transition focus:border-accent/55 focus:ring-2 focus:ring-accent/15"
+              className="w-24 rounded-[0.75rem] border border-line/80 bg-mist px-3 py-2 text-sm text-ink shadow-sm outline-none transition focus:border-accent/55 focus:ring-2 focus:ring-accent/15"
             />
-            <span className="text-sm text-ink/60">minutes</span>
+            <span className="text-sm text-ink/60">dakika</span>
           </div>
         )}
       </div>
 
       <label className="block">
-        <span className="mb-2 block text-sm font-medium text-ink">Timezone</span>
+        <span className="mb-2 block text-sm font-medium text-ink">Saat dilimi</span>
         <select
           value={timezone}
           onChange={(e) => setTimezone(e.target.value)}
@@ -185,7 +185,7 @@ export function SlotDatePicker({
         <div className="flex items-center rounded-[1rem] border border-accent/20 bg-accent/5 px-5 py-3.5">
           <div>
             <p className="mb-1 text-xs font-semibold uppercase tracking-[0.16em] text-accent/70">
-              Ends at
+              Bitiş saati
             </p>
             <p className="text-sm font-bold text-ink">{localEnd.split("T")[1]}</p>
             <p className="mt-0.5 text-xs text-ink/55">{localEnd.split("T")[0]}</p>
@@ -193,7 +193,7 @@ export function SlotDatePicker({
         </div>
       ) : (
         <div className="flex items-center rounded-[1rem] border border-dashed border-line/50 px-5 py-3.5">
-          <p className="text-sm text-ink/40">Select a start time to preview the end time</p>
+          <p className="text-sm text-ink/40">Bitiş saatini görmek için başlangıç saatini seçin</p>
         </div>
       )}
     </div>

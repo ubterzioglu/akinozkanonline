@@ -65,7 +65,7 @@ export async function savePageContent(key: PageKey, rawContent: string): Promise
   try {
     parsed = JSON.parse(rawContent);
   } catch {
-    return { ok: false, errorMessage: "The form data could not be read. Reload the page and try again." };
+    return { ok: false, errorMessage: "Form okunamadı. Sayfayı yenileyip tekrar deneyin." };
   }
 
   const content = normalizeContent(toPageContent(key, parsed) as unknown as ContentNode);

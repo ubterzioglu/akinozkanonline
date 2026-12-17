@@ -12,7 +12,7 @@ import { AdminIcon } from "@/app/admin/_components/admin-icon";
 import type { AdminIconName } from "@/app/admin/_components/admin-icon";
 import { AdminPageHeader } from "@/app/admin/_components/admin-page-header";
 import { AdminBadge, AdminListPanel } from "@/app/admin/_components/admin-panels";
-import { APPOINTMENT_STATUS_TONE } from "@/app/admin/_components/appointment-status";
+import { APPOINTMENT_STATUS_LABEL, APPOINTMENT_STATUS_TONE } from "@/app/admin/_components/appointment-status";
 import {
   adminPrimaryButtonClass,
   adminSecondaryButtonClass,
@@ -39,7 +39,7 @@ function countDrafts(items: readonly Publishable[]): number {
 
 function draftHint(items: readonly Publishable[]): string {
   const drafts = countDrafts(items);
-  return drafts > 0 ? `${drafts} draft${drafts === 1 ? "" : "s"}` : "All published";
+  return drafts > 0 ? `${drafts} taslak` : "Hepsi yayında";
 }
 
 interface AdminPageProps {
@@ -51,7 +51,7 @@ export default async function AdminPage({ searchParams }: Readonly<AdminPageProp
 
   if (!hasAccess) {
     const errorMessage = readSignInError(readSearchParam((await searchParams).error));
-    return <AdminGate redirectTo="/admin" submitLabel="Open admin panel" errorMessage={errorMessage} />;
+    return <AdminGate redirectTo="/admin" submitLabel="Giriş yap" errorMessage={errorMessage} />;
   }
 
   const [slotsResult, appointmentsResult, blogResult] =
@@ -75,22 +75,22 @@ export default async function AdminPage({ searchParams }: Readonly<AdminPageProp
 
   const tiles: StatTile[] = [
     {
-      label: "Pending review",
+      label: "Bekleyen talepler",
       value: pendingCount,
-      hint: "Waiting for a decision",
+      hint: "Karar bekliyor",
       href: "/admin/appointments?filter=pending" as Route,
       icon: "inbox",
       highlight: pendingCount > 0
     },
     {
-      label: "Open slots",
+      label: "Açık randevu saatleri",
       value: openSlots.length,
-      hint: `${futureSlots.length} upcoming in total`,
+      hint: `Toplam ${futureSlots.length} ileri tarihli`,
       href: "/admin/slots",
       icon: "calendar"
     },
     {
-      label: "Blog posts",
+      label: "Blog yazıları",
       value: blogResult.items.length,
       hint: draftHint(blogResult.items),
       href: "/admin/blog",
@@ -101,16 +101,16 @@ export default async function AdminPage({ searchParams }: Readonly<AdminPageProp
   return (
     <>
       <AdminPageHeader
-        eyebrow="Overview"
-        title="Dashboard"
-        description={`${appointments.length} requests in total, ${pendingCount} waiting for review.`}
+        eyebrow="Genel bakış"
+        title="Pano"
+        description={`Toplam ${appointments.length} randevu talebi, ${pendingCount} tanesi karar bekliyor.`}
       >
         <Link href="/admin/appointments" className={adminSecondaryButtonClass}>
-          Review requests
+          Taleplere bak
         </Link>
         <Link href={"/admin/slots#new-slot" as Route} className={adminPrimaryButtonClass}>
           <AdminIcon name="plus" size={16} />
-          New slot
+          Yeni randevu saati
         </Link>
       </AdminPageHeader>
 
@@ -119,8 +119,8 @@ export default async function AdminPage({ searchParams }: Readonly<AdminPageProp
           <Link
             key={tile.label}
             href={tile.href}
-            className={`group rounded-xl border bg-white px-4 py-4 shadow-sm transition hover:border-accent/40 ${
-              tile.highlight ? "border-amber-300" : "border-line/80"
+            className={`group rounded-xl border bg-mist px-4 py-4 shadow-sm transition hover:border-accent/40 ${
+              tile.highlight ? "border-amber-500/50" : "border-line/80"
             }`}
           >
             <div className="flex items-center justify-between gap-2">
@@ -137,10 +137,10 @@ export default async function AdminPage({ searchParams }: Readonly<AdminPageProp
         ))}
       </section>
 
-      <section className="rounded-xl border border-line/80 bg-white px-5 py-4 shadow-sm">
+      <section className="rounded-xl border border-line/80 bg-mist px-5 py-4 shadow-sm">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-sm font-semibold text-ink">Request pipeline</h2>
-          <span className="text-xs text-ink/50">{appointments.length} total</span>
+          <h2 className="text-sm font-semibold text-ink">Taleplerin durumu</h2>
+          <span className="text-xs text-ink/50">toplam {appointments.length}</span>
         </div>
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {statusCounts.map((entry) => (
@@ -149,7 +149,7 @@ export default async function AdminPage({ searchParams }: Readonly<AdminPageProp
               href={`/admin/appointments?filter=${entry.status}` as Route}
               className="flex items-center justify-between gap-2 rounded-lg border border-line/70 px-3 py-2.5 transition hover:border-accent/40"
             >
-              <AdminBadge tone={APPOINTMENT_STATUS_TONE[entry.status]}>{entry.status}</AdminBadge>
+              <AdminBadge tone={APPOINTMENT_STATUS_TONE[entry.status]}>{APPOINTMENT_STATUS_LABEL[entry.status]}</AdminBadge>
               <span className="text-lg font-semibold text-ink">{entry.count}</span>
             </Link>
           ))}
@@ -158,12 +158,12 @@ export default async function AdminPage({ searchParams }: Readonly<AdminPageProp
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <AdminListPanel
-          title="Latest requests"
+          title="Son talepler"
           count={recentAppointments.length}
-          emptyMessage="No appointment requests have been submitted yet."
+          emptyMessage="Henüz randevu talebi gelmedi."
           actions={
             <Link href="/admin/appointments" className={adminSmallButtonClass}>
-              View all
+              Tümünü gör
             </Link>
           }
         >
@@ -186,19 +186,19 @@ export default async function AdminPage({ searchParams }: Readonly<AdminPageProp
                 ) : null}
               </div>
               <AdminBadge tone={APPOINTMENT_STATUS_TONE[appointment.status]}>
-                {appointment.status}
+                {APPOINTMENT_STATUS_LABEL[appointment.status]}
               </AdminBadge>
             </li>
           ))}
         </AdminListPanel>
 
         <AdminListPanel
-          title="Upcoming slots"
+          title="Yaklaşan randevu saatleri"
           count={nextSlots.length}
-          emptyMessage="No future slots are available yet."
+          emptyMessage="İleri tarihli randevu saati yok."
           actions={
             <Link href="/admin/slots" className={adminSmallButtonClass}>
-              Manage
+              Yönet
             </Link>
           }
         >
@@ -211,7 +211,7 @@ export default async function AdminPage({ searchParams }: Readonly<AdminPageProp
                 </p>
               </div>
               <AdminBadge tone={slot.isBooked ? "info" : slot.isPublic ? "success" : "neutral"}>
-                {slot.isBooked ? "Booked" : slot.isPublic ? "Open" : "Hidden"}
+                {slot.isBooked ? "Dolu" : slot.isPublic ? "Açık" : "Gizli"}
               </AdminBadge>
             </li>
           ))}

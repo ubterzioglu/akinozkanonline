@@ -11,7 +11,8 @@ import {
   adminTextareaClass
 } from "@/app/admin/_components/form-classes";
 import { FlashBanner } from "@/app/admin/_components/flash-banner";
-import { blankContent, humanizeField, isLinkField } from "@/lib/content-shape";
+import { fieldLabel } from "@/app/admin/_components/field-labels";
+import { blankContent, isLinkField } from "@/lib/content-shape";
 import type { ContentNode, PageEditorState } from "@/types/page-content";
 
 interface PageContentEditorProps {
@@ -38,10 +39,10 @@ function moveItem(items: readonly ContentNode[], from: number, to: number): Cont
 
 function describeItem(item: ContentNode, index: number): string {
   if (typeof item === "string" || Array.isArray(item)) {
-    return `Item ${index + 1}`;
+    return `Öğe ${index + 1}`;
   }
   const text = Object.values(item).find((value): value is string => typeof value === "string" && value.length > 0);
-  return text ?? `New item ${index + 1}`;
+  return text ?? `Yeni öğe ${index + 1}`;
 }
 
 function ItemControls({
@@ -64,21 +65,21 @@ function ItemControls({
         className={`${adminSmallButtonClass} disabled:opacity-40`}
         disabled={index === 0}
         onClick={() => onMove(index - 1)}
-        aria-label={`Move up: ${name}`}
+        aria-label={`Yukarı taşı: ${name}`}
       >
-        Up
+        Yukarı
       </button>
       <button
         type="button"
         className={`${adminSmallButtonClass} disabled:opacity-40`}
         disabled={index === count - 1}
         onClick={() => onMove(index + 1)}
-        aria-label={`Move down: ${name}`}
+        aria-label={`Aşağı taşı: ${name}`}
       >
-        Down
+        Aşağı
       </button>
-      <button type="button" className={adminSmallDangerButtonClass} onClick={onRemove} aria-label={`Remove: ${name}`}>
-        Remove
+      <button type="button" className={adminSmallDangerButtonClass} onClick={onRemove} aria-label={`Kaldır: ${name}`}>
+        Kaldır
       </button>
     </div>
   );
@@ -191,9 +192,9 @@ function ListEditor({ node, template, fieldKey, path, label, onChange }: Readonl
             setOpenIndex(node.length);
             onChange([...node, blankContent(itemTemplate)]);
           }}
-          aria-label={`Add to ${label}`}
+          aria-label={`${label} listesine ekle`}
         >
-          Add item
+          Öğe ekle
         </button>
       ) : null}
     </fieldset>
@@ -216,7 +217,7 @@ function NodeEditor(props: Readonly<NodeEditorProps>) {
     <div className="space-y-5">
       {Object.entries(node).map(([key, child]) => {
         const childPath = `${path}.${key}`;
-        const childLabel = humanizeField(key);
+        const childLabel = fieldLabel(key);
         const editor = (
           <NodeEditor
             node={child}
@@ -275,28 +276,28 @@ export function PageContentEditor({ initialContent, template, action }: Readonly
       <input type="hidden" name="content" value={json} />
       {Object.entries(content).map(([key, section]) => (
         <details key={key} className={adminPanelClass}>
-          <summary className="cursor-pointer px-5 py-4 text-sm font-semibold text-ink">{humanizeField(key)}</summary>
+          <summary className="cursor-pointer px-5 py-4 text-sm font-semibold text-ink">{fieldLabel(key)}</summary>
           <div className="border-t border-line/70 px-5 py-5">
             <NodeEditor
               node={section}
               template={templateRecord[key] ?? section}
               fieldKey={key}
               path={key}
-              label={humanizeField(key)}
+              label={fieldLabel(key)}
               onChange={(next) => setContent({ ...content, [key]: next })}
             />
           </div>
         </details>
       ))}
-      <div className="sticky bottom-0 -mx-4 space-y-3 border-t border-line/80 bg-white/95 px-4 py-3 pr-20 sm:mx-0 sm:rounded-xl sm:border">
+      <div className="sticky bottom-0 -mx-4 space-y-3 border-t border-line/80 bg-mist/95 px-4 py-3 pr-20 sm:mx-0 sm:rounded-xl sm:border">
         {state.status !== "idle" && !isPending && (state.status === "error" || !isDirty) ? (
           <FlashBanner tone={state.status}>{state.message}</FlashBanner>
         ) : null}
         <div className="flex flex-wrap items-center gap-4">
           <button type="submit" disabled={isPending || !isDirty} className={`${adminPrimaryButtonClass} disabled:opacity-50`}>
-            {isPending ? "Saving..." : "Save and publish"}
+            {isPending ? "Kaydediliyor..." : "Kaydet ve yayınla"}
           </button>
-          <p className="text-sm text-ink/60">{isDirty ? "You have unsaved changes." : "No unsaved changes."}</p>
+          <p className="text-sm text-ink/60">{isDirty ? "Kaydedilmemiş değişiklikler var." : "Kaydedilmemiş değişiklik yok."}</p>
         </div>
       </div>
     </form>

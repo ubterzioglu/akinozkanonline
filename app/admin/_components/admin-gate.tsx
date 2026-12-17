@@ -18,14 +18,14 @@ interface AdminGateProps {
   errorMessage?: string;
 }
 
-const DEFAULT_DESCRIPTION = "Only the site's admins can sign in.";
+const DEFAULT_DESCRIPTION = "Yalnızca sitenin yöneticileri giriş yapabilir.";
 
 /** Shows the sign-in methods that are set up. */
 export function AdminGate({
   redirectTo,
-  title = "Sign in to admin",
-  submitLabel = "Open admin panel",
-  eyebrow = "Admin access",
+  title = "Yönetim paneline giriş",
+  submitLabel = "Giriş yap",
+  eyebrow = "Yönetici girişi",
   description = DEFAULT_DESCRIPTION,
   errorMessage
 }: AdminGateProps) {
@@ -36,7 +36,7 @@ export function AdminGate({
   return (
     <main className="page-shell min-h-screen px-4 py-6 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-3xl">
-        <section className="section-panel px-6 py-8 sm:px-8">
+        <section className="rounded-[1.75rem] border border-line bg-mist px-6 py-8 sm:px-8">
           <p className="text-xs font-semibold uppercase tracking-[0.24em] text-accent">
             {eyebrow}
           </p>
@@ -47,22 +47,22 @@ export function AdminGate({
             {description}
           </p>
           {errorMessage ? (
-            <p role="alert" className="mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">
+            <p role="alert" className="mt-6 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
               {errorMessage}
             </p>
           ) : null}
           {hasGoogle ? <GoogleSignIn next={redirectTo} /> : null}
           {hasGoogle && hasPassword ? (
-            <p className="mt-6 text-center text-xs font-medium text-ink/60">or use your password</p>
+            <p className="mt-6 text-center text-xs font-medium text-ink/60">ya da şifrenizle girin</p>
           ) : null}
           {hasPassword ? (
             <form action={signIn} className="mt-8 space-y-4">
               <label className="block">
-                <span className="mb-2 block text-sm font-medium text-ink">Email</span>
+                <span className="mb-2 block text-sm font-medium text-ink">E-posta</span>
                 <input type="email" name="email" autoComplete="username" required className={adminInputClass} />
               </label>
               <label className="block">
-                <span className="mb-2 block text-sm font-medium text-ink">Password</span>
+                <span className="mb-2 block text-sm font-medium text-ink">Şifre</span>
                 <input
                   type="password"
                   name="password"
@@ -73,14 +73,14 @@ export function AdminGate({
               </label>
               <button
                 type="submit"
-                className="inline-flex min-h-[46px] items-center justify-center rounded-full bg-accent px-5 py-3 text-sm font-semibold text-white transition hover:bg-accent/95"
+                className="inline-flex min-h-[46px] items-center justify-center rounded-full bg-accent px-5 py-3 text-sm font-semibold text-paper transition hover:bg-accent/95"
               >
                 {submitLabel}
               </button>
             </form>
           ) : null}
           {hasGoogle || hasPassword ? null : (
-            <p className="mt-8 text-sm text-ink/72">Sign-in is not set up yet.</p>
+            <p className="mt-8 text-sm text-ink/72">Giriş henüz kurulmadı.</p>
           )}
         </section>
       </div>

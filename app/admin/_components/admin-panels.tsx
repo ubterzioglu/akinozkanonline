@@ -101,10 +101,10 @@ export type BadgeTone = "neutral" | "accent" | "success" | "warning" | "info" | 
 const badgeToneClasses: Record<BadgeTone, string> = {
   neutral: "bg-paper text-ink/60 ring-line/80",
   accent: "bg-accent/10 text-accent ring-accent/20",
-  success: "bg-emerald-50 text-emerald-800 ring-emerald-200",
-  warning: "bg-amber-50 text-amber-800 ring-amber-200",
-  info: "bg-sky-50 text-sky-800 ring-sky-200",
-  danger: "bg-rose-50 text-rose-800 ring-rose-200"
+  success: "bg-emerald-500/10 text-emerald-300 ring-emerald-500/30",
+  warning: "bg-amber-500/10 text-amber-300 ring-amber-500/30",
+  info: "bg-sky-500/10 text-sky-300 ring-sky-500/30",
+  danger: "bg-rose-500/10 text-rose-300 ring-rose-500/30"
 };
 
 interface AdminBadgeProps {

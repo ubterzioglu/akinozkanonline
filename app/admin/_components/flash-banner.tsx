@@ -6,8 +6,8 @@ interface FlashBannerProps {
 }
 
 const toneClasses = {
-  success: "border-emerald-200 bg-emerald-50 text-emerald-900",
-  error: "border-rose-200 bg-rose-50 text-rose-900"
+  success: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
+  error: "border-rose-500/30 bg-rose-500/10 text-rose-300"
 } as const;
 
 export function FlashBanner({ tone, children }: Readonly<FlashBannerProps>) {

@@ -2,7 +2,7 @@ import "server-only";
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-export const SERVICE_CREDENTIALS_MISSING = "Service credentials missing.";
+export const SERVICE_CREDENTIALS_MISSING = "Veritabanı bağlantı bilgileri eksik.";
 
 const SERVER_CLIENT_OPTIONS = {
   auth: { persistSession: false, autoRefreshToken: false }

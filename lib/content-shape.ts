@@ -91,13 +91,13 @@ export function findContentProblem(node: ContentNode, key = "", path: readonly s
 
   if (typeof node === "string") {
     if (node.length === 0) return OPTIONAL_TEXTS.has(key) ? null : `${label}: this field is empty.`;
-    if (node.length > MAX_TEXT_LENGTH) return `${label}: use at most ${MAX_TEXT_LENGTH} characters.`;
-    if (isLinkField(key) && !isHttpsUrl(node)) return `${label}: enter a full https:// address.`;
+    if (node.length > MAX_TEXT_LENGTH) return `${label}: en fazla ${MAX_TEXT_LENGTH} karakter olabilir.`;
+    if (isLinkField(key) && !isHttpsUrl(node)) return `${label}: https:// ile başlayan tam bir adres girin.`;
     return null;
   }
   if (Array.isArray(node)) {
-    if (node.length === 0 && !OPTIONAL_FIELDS.has(key)) return `${label}: add at least one item.`;
-    if (node.length > MAX_LIST_LENGTH) return `${label}: use at most ${MAX_LIST_LENGTH} items.`;
+    if (node.length === 0 && !OPTIONAL_FIELDS.has(key)) return `${label}: en az bir öğe ekleyin.`;
+    if (node.length > MAX_LIST_LENGTH) return `${label}: en fazla ${MAX_LIST_LENGTH} öğe olabilir.`;
     for (const [index, item] of node.entries()) {
       const problem = findContentProblem(item, key, [...path, `item ${index + 1}`]);
       if (problem) return problem;
